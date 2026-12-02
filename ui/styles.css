@@ -1,0 +1,249 @@
+/* Centralized CSS for Pakistan Census Dashboard */
+
+/* Main background & spacing */
+.stApp {
+    background-color: #F8FAFC;
+}
+
+.block-container {
+    padding-top: 1.2rem !important;
+    padding-bottom: 2rem !important;
+    max-width: 1400px;
+}
+
+/* Hide default Streamlit sidebar nav header if needed, keep clean */
+section[data-testid="stSidebar"] {
+    background-color: #FFFFFF;
+    border-right: 1px solid #E2E8F0;
+}
+
+/* Put sidebar-hero at the very top above stSidebarNav */
+div[data-testid="stSidebarContent"] {
+    display: flex;
+    flex-direction: column;
+}
+div[data-testid="stSidebarUserContent"] {
+    order: 1;
+    padding-top: 0.25rem !important;
+    padding-bottom: 0 !important;
+}
+div[data-testid="stSidebarNav"] {
+    order: 2;
+    padding-top: 0 !important;
+    margin-top: 0.5rem !important;
+}
+
+/* Sidebar Nav Capsule Buttons */
+div[data-testid="stSidebarNav"] ul {
+    gap: 0.35rem;
+    padding: 0 0.5rem;
+}
+div[data-testid="stSidebarNav"] a {
+    border-radius: 10px !important;
+    padding: 0.5rem 0.75rem !important;
+    transition: all 0.15s ease;
+    border: 1px solid transparent;
+}
+div[data-testid="stSidebarNav"] a:hover {
+    background-color: #ECFDF5 !important;
+    border-color: #A7F3D0;
+    color: #01411C !important;
+}
+div[data-testid="stSidebarNav"] a[aria-current="page"] {
+    background: linear-gradient(135deg, #01411C 0%, #065F46 100%) !important;
+    color: #FFFFFF !important;
+    font-weight: 600 !important;
+    box-shadow: 0 2px 8px rgba(1, 65, 28, 0.2);
+}
+div[data-testid="stSidebarNav"] a[aria-current="page"] span,
+div[data-testid="stSidebarNav"] a[aria-current="page"] svg {
+    color: #FFFFFF !important;
+    fill: #FFFFFF !important;
+}
+
+/* Sidebar Top Card */
+.sidebar-hero {
+    background: linear-gradient(135deg, #01411C 0%, #065F46 100%);
+    border-radius: 12px;
+    padding: 1.1rem 1rem;
+    color: #FFFFFF;
+    margin-bottom: 1rem;
+    box-shadow: 0 4px 12px rgba(1, 65, 28, 0.15);
+}
+
+.sidebar-hero .eyebrow {
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #A7F3D0;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+}
+
+.sidebar-hero .title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    line-height: 1.25;
+    margin-bottom: 0.25rem;
+    color: #FFFFFF;
+}
+
+.sidebar-hero .subtitle {
+    font-size: 0.72rem;
+    color: #D1FAE5;
+    opacity: 0.9;
+}
+
+/* Sidebar Bottom Pill */
+.sidebar-footer-pill {
+    background-color: #ECFDF5;
+    border: 1px solid #A7F3D0;
+    color: #01411C;
+    border-radius: 999px;
+    padding: 0.45rem 0.75rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-align: center;
+    margin-top: 1rem;
+}
+
+/* Top Bar Hero Banner */
+.topbar-hero {
+    position: relative;
+    background: linear-gradient(135deg, #01411C 0%, #064E3B 55%, #065F46 100%);
+    border-radius: 16px;
+    padding: 1.75rem 2rem 1.5rem 2rem;
+    color: #FFFFFF;
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(1, 65, 28, 0.14);
+}
+
+.topbar-hero-bg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.18;
+}
+
+.topbar-content {
+    position: relative;
+    z-index: 2;
+}
+
+.topbar-eyebrow {
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #A7F3D0;
+    font-weight: 600;
+    margin-bottom: 0.35rem;
+}
+
+.topbar-title {
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1.15;
+    margin: 0 0 0.35rem 0;
+    color: #FFFFFF;
+}
+
+.topbar-subtitle {
+    font-size: 0.9rem;
+    color: #D1FAE5;
+    margin-bottom: 1.25rem;
+}
+
+.topbar-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.topbar-pill {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+    padding: 0.55rem 0.95rem;
+    min-width: 140px;
+}
+
+.topbar-pill-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #A7F3D0;
+    font-weight: 600;
+}
+
+.topbar-pill-value {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #FFFFFF;
+    margin-top: 0.1rem;
+}
+
+/* KPI Cards */
+.kpi-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-top: 3px solid #01411C;
+    border-radius: 10px;
+    padding: 0.75rem 0.9rem;
+    min-height: 92px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.kpi-label {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #64748B;
+    font-weight: 600;
+    margin-bottom: 0.2rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.kpi-value {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #0F172A;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.kpi-sub {
+    font-size: 0.7rem;
+    color: #64748B;
+    margin-top: 0.2rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Caveat / Info Banners */
+.caveat-banner {
+    background-color: #ECFDF5;
+    border-left: 4px solid #01411C;
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    color: #065F46;
+    font-size: 0.85rem;
+    margin-bottom: 1rem;
+}
+
+.warning-banner {
+    background-color: #FEF3C7;
+    border-left: 4px solid #D97706;
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    color: #92400E;
+    font-size: 0.85rem;
+    margin-bottom: 1rem;
+}
