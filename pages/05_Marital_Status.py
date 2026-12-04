@@ -1,142 +1,197 @@
-"""05. Marital Status — Marital composition, youth never-married curve, and widowhood."""
+"""05. Marital Status — age at marriage, early marriage, widowhood and divorce (population 15+)."""
 
 import streamlit as st
+import pandas as pd
 from components.topbar import render_topbar
-from components.cards import kpi_card
+from components.cards import kpi_card, year_filter_note, section_header
 from utils.db import run_query
-from utils.labels import MARST_LABELS, SEX_LABELS, PROVINCE_LABELS, URBAN_LABELS
-from ui.theme import SEX_COLORS, YEAR_COLORS
-from charts.common import bar_chart, line_chart, donut_chart, chart_box
+from utils.filters import get_filter_clauses
+from utils.labels import MARST_LABELS, SEX_LABELS, PROVINCE_LABELS
+from utils.sql import rate, MAR15, AGE_GROUP_SQL, AGE_GROUP_ORDER
+from ui.theme import SEX_COLORS, MARST_COLORS, YEAR_COLORS
+from charts.common import bar_chart, line_chart, heatmap_chart, stacked_share_bar, chart_box
 
 render_topbar(
     title="Marital Status",
-    subtitle="Marital composition, youth marriage patterns (15–29), and widowhood across 1973, 1981 & 1998",
+    subtitle="Marital status of the population aged 15+, early marriage, widowhood and divorce",
 )
+year_filter_note("snapshot", "never-married by age, status by sex and widowhood by age")
 
-# 1. KPI Cards
-kpi_df = run_query("""
-    SELECT
-        YEAR,
-        100.0 * SUM(CASE WHEN MARST = 1 THEN PERWT ELSE 0 END) / SUM(PERWT) AS never_pct,
-        100.0 * SUM(CASE WHEN MARST = 2 THEN PERWT ELSE 0 END) / SUM(PERWT) AS married_pct,
-        100.0 * SUM(CASE WHEN MARST = 4 THEN PERWT ELSE 0 END) / SUM(PERWT) AS widowed_pct,
-        100.0 * SUM(CASE WHEN MARST = 3 THEN PERWT ELSE 0 END) / SUM(PERWT) AS divorced_pct
-    FROM census
-    WHERE MARST IN (1, 2, 3, 4)
-    GROUP BY YEAR
-    ORDER BY YEAR
+flt = get_filter_clauses(use_year=False)
+flt_snap = get_filter_clauses(use_year=True, snapshot=True)
+snap_lbl = flt_snap["snap_label"]
+
+kpi_df = run_query(f"""
+    SELECT YEAR,
+           {rate("MARST = 1", MAR15)} AS never_pct,
+           {rate("MARST = 2", MAR15)} AS married_pct,
+           {rate("MARST = 4", MAR15)} AS widowed_pct,
+           {rate("MARST = 3", MAR15)} AS divorced_pct,
+           {rate("MARST IN (2, 3, 4)", MAR15 + " AND SEX = 2 AND AGE BETWEEN 20 AND 24")} AS f2024_ever,
+           {rate("MARST = 1", MAR15 + " AND SEX = 1 AND AGE BETWEEN 25 AND 29")} AS m2529_never,
+           SUM(CASE WHEN MARST = 2 AND SEX = 2 AND AGE BETWEEN 15 AND 49 THEN PERWT ELSE 0 END) / 1e6 AS mw_m
+    FROM census WHERE AGE < 999 {flt['and']}
+    GROUP BY YEAR ORDER BY YEAR
 """)
+if kpi_df.empty:
+    st.warning("No data matches the current sidebar filters.")
+    st.stop()
 
-y73 = kpi_df[kpi_df["YEAR"] == 1973].iloc[0]
-y81 = kpi_df[kpi_df["YEAR"] == 1981].iloc[0]
-y98 = kpi_df[kpi_df["YEAR"] == 1998].iloc[0]
-
+kpi_df["Year"] = kpi_df["YEAR"].astype(str)
+y73 = kpi_df.iloc[0]
+y98 = kpi_df.iloc[-1]
+y81 = kpi_df[kpi_df["YEAR"] == 1981].iloc[0] if 1981 in kpi_df["YEAR"].values else y98
 c1, c2, c3, c4, c5 = st.columns(5)
 with c1:
-    kpi_card("Never Married (73→98)", f"{y73['never_pct']:.1f}% → {y98['never_pct']:.1f}%", f"1981: {y81['never_pct']:.1f}%")
+    kpi_card("Never Married 15+ (73→98)", f"{y73['never_pct']:.1f}% → {y98['never_pct']:.1f}%", f"1981: {y81['never_pct']:.1f}%")
 with c2:
-    kpi_card("Married (73→98)", f"{y73['married_pct']:.1f}% → {y98['married_pct']:.1f}%", f"1981: {y81['married_pct']:.1f}%")
+    kpi_card("Married 15+ (73→98)", f"{y73['married_pct']:.1f}% → {y98['married_pct']:.1f}%", f"1981: {y81['married_pct']:.1f}%")
 with c3:
-    kpi_card("Widowed (73→98)", f"{y73['widowed_pct']:.1f}% → {y98['widowed_pct']:.1f}%", f"1981: {y81['widowed_pct']:.1f}%")
+    kpi_card("Widowed 15+ (73→98)", f"{y73['widowed_pct']:.1f}% → {y98['widowed_pct']:.1f}%", f"1981: {y81['widowed_pct']:.1f}%")
 with c4:
     kpi_card("Separated / Divorced", f"{y73['divorced_pct']:.2f}% → {y98['divorced_pct']:.2f}%", f"1981: {y81['divorced_pct']:.2f}%")
 with c5:
-    kpi_card("1998 Married Share", f"{y98['married_pct']:.1f}%", "Of marital-universe pop")
+    kpi_card("Women 20–24 Ever Married", f"{y73['f2024_ever']:.1f}% → {y98['f2024_ever']:.1f}%", f"1981: {y81['f2024_ever']:.1f}%")
 
 st.markdown("<br>", unsafe_allow_html=True)
 
-sel_yr = st.radio("Filter Snapshot Charts by Census Year", ["All Years", 1998, 1981, 1973], horizontal=True)
-snap_label = "All Years (1973–1998)" if sel_yr == "All Years" else str(sel_yr)
-yr_filter = "1=1" if sel_yr == "All Years" else f"YEAR = {sel_yr}"
-
-# Row 1: Marital Composition (Stacked Bar) + Youth Never-Married Curve (Line)
+# ── Row 1: never-married by single age (snapshot) + composition by sex ────────
+section_header(1, "When people marry", "Never-married share by age; marital status of men and women")
 col1, col2 = st.columns(2)
-
 with col1:
-    mar_yr = run_query("""
-        SELECT YEAR, MARST, SUM(PERWT) AS pop
-        FROM census
-        WHERE MARST IN (1, 2, 3, 4)
-        GROUP BY YEAR, MARST
-        ORDER BY YEAR, MARST
+    yd = run_query(f"""
+        SELECT AGE, SEX, {rate("MARST = 1", MAR15)} AS never_pct
+        FROM census WHERE AGE BETWEEN 15 AND 29 {flt_snap['and']} GROUP BY AGE, SEX ORDER BY AGE, SEX
     """)
-    mar_yr["Status"] = mar_yr["MARST"].map(MARST_LABELS)
-    mar_yr["Share (%)"] = mar_yr.groupby("YEAR")["pop"].transform(lambda s: 100.0 * s / s.sum())
-    mar_yr["Year"] = mar_yr["YEAR"].astype(str)
-    fig1 = bar_chart(mar_yr, x="Year", y="Share (%)", color="Status", barmode="stack")
-    fig1.update_layout(xaxis_title="Census Year", yaxis_title="Share (%)")
-    chart_box(fig1, "Marital Status Composition (1973–1998)")
+    yd["Sex"] = yd["SEX"].map(SEX_LABELS)
+    fig = line_chart(yd, x="AGE", y="never_pct", color="Sex", color_discrete_map=SEX_COLORS, label="pct0", height=400)
+    fig.update_layout(xaxis_title="Age (years)", yaxis_title="Never married (%)")
+    def half_age(sex):
+        d = yd[(yd["Sex"] == sex) & (yd["never_pct"] <= 50)]
+        return int(d["AGE"].min()) if not d.empty else None
+    fa, ma = half_age("Female"), half_age("Male")
+    t = f"By age {fa}, most women were married; men reached that point at {ma} ({snap_lbl})" if fa and ma else f"Never-married share by age and sex ({snap_lbl})"
+    chart_box(fig, t)
 
 with col2:
-    youth_df = run_query(f"""
-        SELECT AGE, SEX,
-               100.0 * SUM(CASE WHEN MARST = 1 THEN PERWT ELSE 0 END) / SUM(PERWT) AS never_married_pct
-        FROM census
-        WHERE {yr_filter} AND AGE BETWEEN 15 AND 29 AND MARST IN (1, 2, 3, 4)
-        GROUP BY AGE, SEX
-        ORDER BY AGE, SEX
+    cs = run_query(f"""
+        SELECT SEX, MARST, SUM(PERWT) AS pop FROM census WHERE {MAR15} {flt_snap['and']} GROUP BY SEX, MARST
     """)
-    youth_df["Sex"] = youth_df["SEX"].map(SEX_LABELS)
-    fig2 = line_chart(youth_df, x="AGE", y="never_married_pct", color="Sex", color_discrete_map=SEX_COLORS)
-    fig2.update_layout(xaxis_title="Age (Years)", yaxis_title="Never Married (%)")
-    chart_box(fig2, f"Never Married (%) by Age 15–29 ({snap_label})")
+    cs["Sex"] = cs["SEX"].map(SEX_LABELS)
+    cs["Status"] = cs["MARST"].map(MARST_LABELS)
+    fig = stacked_share_bar(cs, cat="Sex", group="Status", value="pop", order=list(MARST_LABELS.values()),
+                            color_discrete_map=MARST_COLORS, height=400)
+    fig.update_layout(xaxis_title="Share of population 15+ (%)", yaxis_title="")
+    w = cs[cs["MARST"] == 4].set_index("Sex")["pop"] / cs.groupby("Sex")["pop"].sum() * 100
+    chart_box(fig, f"Widowhood was far more common among women ({w.get('Female', 0):.1f}%) than men ({w.get('Male', 0):.1f}%), {snap_lbl}")
 
-# Row 2: Snapshot Donut + Widowed 60+ by Gender
+# ── Row 2: married share heatmap + widowed by age & sex ───────────────────────
+section_header(2, "Provinces and widowhood", "Married share by province; widowhood by age")
 col3, col4 = st.columns(2)
-
 with col3:
-    mar_snap = run_query(f"""
-        SELECT MARST, SUM(PERWT) / 1e6 AS pop_m
-        FROM census
-        WHERE {yr_filter} AND MARST IN (1, 2, 3, 4)
-        GROUP BY MARST
+    hm = run_query(f"""
+        SELECT YEAR, GEOLEV1, {rate("MARST = 2", MAR15)} AS married_pct
+        FROM census {flt['where']} GROUP BY YEAR, GEOLEV1
     """)
-    mar_snap["Status"] = mar_snap["MARST"].map(MARST_LABELS)
-    fig3 = donut_chart(mar_snap, names="Status", values="pop_m")
-    chart_box(fig3, f"Marital Status Split ({snap_label})")
+    hm["Province"] = hm["GEOLEV1"].map(PROVINCE_LABELS)
+    hm["Year"] = hm["YEAR"].astype(str)
+    fig = heatmap_chart(hm, x="Year", y="Province", z="married_pct", text_fmt=".1f")
+    fig.update_layout(xaxis_title="Census Year", yaxis_title="", coloraxis_colorbar_title="Married %")
+    pv = hm.pivot(index="Province", columns="YEAR", values="married_pct")
+    if 1973 in pv.columns and 1998 in pv.columns:
+        ch = (pv[1998] - pv[1973]).sort_values()
+        t = f"Married share (15+) fell most in {ch.index[0]} ({ch.iloc[0]:+.1f} pts, 1973→98)"
+        if ch.iloc[-1] > 0:
+            t += f"; it rose slightly in {ch.index[-1]}"
+    else:
+        t = "Married share of adults (15+, %) by province"
+    chart_box(fig, t)
 
 with col4:
-    wid_df = run_query("""
-        SELECT YEAR, SEX,
-               100.0 * SUM(CASE WHEN MARST = 4 THEN PERWT ELSE 0 END) / SUM(PERWT) AS widowed_pct
-        FROM census
-        WHERE AGE >= 60 AND AGE < 999 AND MARST IN (1, 2, 3, 4)
-        GROUP BY YEAR, SEX
-        ORDER BY YEAR, SEX
+    wd = run_query(f"""
+        SELECT SEX, {AGE_GROUP_SQL} AS age_group, {rate("MARST = 4", MAR15)} AS widowed_pct
+        FROM census WHERE AGE >= 15 AND AGE < 999 {flt_snap['and']} GROUP BY SEX, age_group
     """)
-    wid_df["Sex"] = wid_df["SEX"].map(SEX_LABELS)
-    wid_df["Year"] = wid_df["YEAR"].astype(str)
-    fig4 = bar_chart(wid_df, x="Year", y="widowed_pct", color="Sex", color_discrete_map=SEX_COLORS)
-    fig4.update_layout(xaxis_title="Census Year", yaxis_title="Widowed (%)")
-    chart_box(fig4, "Widowed Share (%) Among Age 60+")
+    wd["Sex"] = wd["SEX"].map(SEX_LABELS)
+    wd["o"] = wd["age_group"].map({a: i for i, a in enumerate(AGE_GROUP_ORDER)})
+    wd = wd.sort_values(["Sex", "o"])
+    fig = line_chart(wd, x="age_group", y="widowed_pct", color="Sex", color_discrete_map=SEX_COLORS, label="pct0")
+    fig.update_layout(xaxis_title="Age group", yaxis_title="Widowed (%)")
+    w65 = wd[wd["age_group"] == "65+"].set_index("Sex")["widowed_pct"]
+    chart_box(fig, f"At 65+, {w65.get('Female', 0):.0f}% of women were widowed vs {w65.get('Male', 0):.0f}% of men ({snap_lbl})")
 
-# Row 3: Married % by Province + Marital Status by Urban/Rural
+# ── Row 3: early marriage of women by province + men 25–29 never married ──────
+section_header(3, "Marrying later", "Early marriage of women; single men in their late 20s")
 col5, col6 = st.columns(2)
-
 with col5:
-    mar_prov = run_query("""
-        SELECT YEAR, GEOLEV1,
-               100.0 * SUM(CASE WHEN MARST = 2 THEN PERWT ELSE 0 END) / SUM(PERWT) AS married_pct
-        FROM census
-        WHERE MARST IN (1, 2, 3, 4)
-        GROUP BY YEAR, GEOLEV1
-        ORDER BY YEAR, GEOLEV1
+    em = run_query(f"""
+        SELECT YEAR, GEOLEV1, {rate("MARST IN (2, 3, 4)", MAR15 + " AND SEX = 2 AND AGE BETWEEN 20 AND 24")} AS ever_pct
+        FROM census {flt['where']} GROUP BY YEAR, GEOLEV1
     """)
-    mar_prov["Province"] = mar_prov["GEOLEV1"].map(PROVINCE_LABELS)
-    fig5 = line_chart(mar_prov, x="YEAR", y="married_pct", color="Province")
-    fig5.update_layout(xaxis_title="Census Year", xaxis_type="category", yaxis_title="Married (%)")
-    chart_box(fig5, "Married Share (%) by Province (1973–1998)")
+    em["Province"] = em["GEOLEV1"].map(PROVINCE_LABELS)
+    em["Year"] = em["YEAR"].astype(str)
+    fig = bar_chart(em, x="Province", y="ever_pct", color="Year", barmode="group", color_discrete_map=YEAR_COLORS, label="pct0")
+    fig.update_layout(xaxis_title="", yaxis_title="Women 20–24 ever married (%)")
+    chart_box(fig, f"Fewer young women married early: {y73['f2024_ever']:.0f}% of women 20–24 had married in 1973 vs {y98['f2024_ever']:.0f}% in 1998")
 
 with col6:
-    mar_urb = run_query(f"""
-        SELECT URBAN, MARST, SUM(PERWT) AS pop
-        FROM census
-        WHERE {yr_filter} AND MARST IN (1, 2, 3, 4)
-        GROUP BY URBAN, MARST
+    fig = bar_chart(kpi_df, x="Year", y="m2529_never", label="pct")
+    fig.update_traces(marker_color=SEX_COLORS["Male"])
+    fig.update_layout(xaxis_title="Census Year", yaxis_title="Men 25–29 never married (%)", showlegend=False)
+    verb = "later" if y98["m2529_never"] > y73["m2529_never"] else "earlier"
+    chart_box(fig, f"Men were marrying {verb}: {y73['m2529_never']:.0f}% of men 25–29 were single in 1973 vs {y98['m2529_never']:.0f}% in 1998")
+
+# ── Row 4: divorce by sex + married women 15–49 ───────────────────────────────
+section_header(4, "Divorce and married women", "Separation and divorce; married women of reproductive age")
+col7, col8 = st.columns(2)
+with col7:
+    dv = run_query(f"""
+        SELECT YEAR, SEX, {rate("MARST = 3", MAR15)} AS div_pct
+        FROM census {flt['where']} GROUP BY YEAR, SEX
     """)
-    mar_urb["Area"] = mar_urb["URBAN"].map(URBAN_LABELS)
-    mar_urb["Status"] = mar_urb["MARST"].map(MARST_LABELS)
-    mar_urb["Share (%)"] = mar_urb.groupby("URBAN")["pop"].transform(lambda s: 100.0 * s / s.sum())
-    fig6 = bar_chart(mar_urb, x="Area", y="Share (%)", color="Status", barmode="stack")
-    fig6.update_layout(xaxis_title="", yaxis_title="Share (%)")
-    chart_box(fig6, f"Marital Status: Urban vs Rural ({snap_label})")
+    dv["Sex"] = dv["SEX"].map(SEX_LABELS)
+    dv["Year"] = dv["YEAR"].astype(str)
+    fig = bar_chart(dv, x="Year", y="div_pct", color="Sex", barmode="group", color_discrete_map=SEX_COLORS, label="pct2")
+    fig.update_layout(xaxis_title="Census Year", yaxis_title="Separated / divorced (% of 15+)", legend_title_text="")
+    chart_box(fig, f"Divorce and separation stayed rare: at most {dv['div_pct'].max():.2f}% of adults in any year")
+
+with col8:
+    fig = bar_chart(kpi_df, x="Year", y="mw_m", label="M")
+    fig.update_traces(marker_color=SEX_COLORS["Female"])
+    fig.update_layout(xaxis_title="Census Year", yaxis_title="Married women 15–49 (M)", showlegend=False)
+    chart_box(fig, f"Married women of reproductive age: {y73['mw_m']:.1f}M → {y98['mw_m']:.1f}M")
+
+# ── Row 5: early marriage by literacy + married share by age across years ─────
+section_header(5, "Education and marriage", "Literate women and men marry later")
+col9, col10 = st.columns(2)
+with col9:
+    ml = run_query(f"""
+        SELECT YEAR, CASE WHEN LIT = 2 THEN 'Literate' ELSE 'Illiterate' END AS Literacy,
+               {rate("MARST IN (2, 3, 4)", MAR15 + " AND SEX = 2 AND AGE BETWEEN 20 AND 29")} AS ever_pct
+        FROM census WHERE LIT IN (1, 2) {flt['and']} GROUP BY YEAR, Literacy
+    """)
+    ml["Year"] = ml["YEAR"].astype(str)
+    fig = bar_chart(ml, x="Year", y="ever_pct", color="Literacy", barmode="group", label="pct0",
+                    color_discrete_map={"Literate": "#0B5D3B", "Illiterate": "#CBD5E1"})
+    fig.update_layout(xaxis_title="Census Year", yaxis_title="Women 20–29 ever married (%)", legend_title_text="")
+    chart_box(fig, "Literate young women were less likely to be married than illiterate women of the same age")
+
+with col10:
+    mm = run_query(f"""
+        SELECT YEAR, CASE WHEN LIT = 2 THEN 'Literate' ELSE 'Illiterate' END AS Literacy,
+               {rate("MARST IN (2, 3, 4)", MAR15 + " AND SEX = 1 AND AGE BETWEEN 25 AND 34")} AS ever_pct
+        FROM census WHERE LIT IN (1, 2) {flt['and']} GROUP BY YEAR, Literacy
+    """)
+    mm["Year"] = mm["YEAR"].astype(str)
+    fig = bar_chart(mm, x="Year", y="ever_pct", color="Literacy", barmode="group", label="pct0",
+                    color_discrete_map={"Literate": "#1F6F8B", "Illiterate": "#CBD5E1"})
+    fig.update_layout(xaxis_title="Census Year", yaxis_title="Men 25–34 ever married (%)", legend_title_text="")
+    pv = mm.pivot(index="Year", columns="Literacy", values="ever_pct")
+    t = "Men 25–34 ever married, by literacy"
+    if {"Literate", "Illiterate"} <= set(pv.columns):
+        diff = pv["Illiterate"].iloc[-1] - pv["Literate"].iloc[-1]
+        t = f"Literate men also married later: {abs(diff):.0f} points {'fewer' if diff > 0 else 'more'} ever-married at 25–34 in {pv.index[-1]}"
+    chart_box(fig, t)
+
+st.caption("All marital-status figures use the population aged 15+ (weighted by PERWT). The censuses asked marital status of different age groups "
+           "(1981: 15+, 1998: 10+, 1973: all ages), so a common 15+ base keeps the three years comparable.")

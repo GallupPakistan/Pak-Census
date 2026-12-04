@@ -27,5 +27,11 @@ def get_connection() -> duckdb.DuckDBPyConnection:
 @st.cache_data(show_spinner=False, ttl=3600)
 def run_query(sql: str) -> pd.DataFrame:
     """Execute a SQL query against the cached DuckDB census view."""
-    con = get_connection()
-    return con.execute(sql).df()
+    # Streamlit runs reruns/pages in parallel threads. A single DuckDB connection refuses
+    # concurrent calls ("connection is busy"), so every query gets its own cursor
+    # (a lightweight connection to the same in-memory database and census view).
+    cur = get_connection().cursor()
+    try:
+        return cur.execute(sql).df()
+    finally:
+        cur.close()

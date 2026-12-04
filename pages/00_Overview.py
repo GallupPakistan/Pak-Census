@@ -1,301 +1,196 @@
-"""00. Overview — Complete story of Pakistan Census (1973, 1981, 1998) in 10 seconds."""
+"""00. Overview — National headline trends (each theme once; detail pages hold the breakdowns)."""
 
 import streamlit as st
 import pandas as pd
 import plotly.express as px
 from components.topbar import render_topbar
-from components.cards import kpi_card, caveat_banner
+from components.cards import kpi_card, caveat_banner, warning_banner, year_filter_note, section_header
 from utils.db import run_query
-from utils.labels import PROVINCE_LABELS, URBAN_LABELS
-from ui.theme import URBAN_COLORS, YEAR_COLORS
-from charts.common import bar_chart, line_chart, donut_chart, area_chart, chart_box
+from utils.filters import get_filter_clauses
+from utils.labels import PROVINCE_LABELS, URBAN_LABELS, MARST_LABELS, EDU_LEVEL_ORDER, EDU_LEVEL_SQL, EDU_VALID_SQL
+from utils.sql import rate, LIT10, MAR15, ADULT25, BAND_SQL, BAND_ORDER
+from ui.theme import PROV_COLORS, SEX_COLORS, URBAN_COLORS, YEAR_COLORS, BAND_COLORS, MARST_COLORS, EDU_COLORS
+from charts.common import bar_chart, line_chart, stacked_share_bar, chart_box
 
 render_topbar()
+year_filter_note("snapshot", "the province share treemap")
 
-# 1. KPI Summary Query
-kpi_df = run_query("""
+flt = get_filter_clauses(use_year=False)
+flt_snap = get_filter_clauses(use_year=True, snapshot=True)
+
+kpi_df = run_query(f"""
     SELECT
         YEAR,
-        COUNT(*) AS sample_rows,
         SUM(PERWT) AS weighted_pop,
-        100.0 * SUM(CASE WHEN URBAN = 2 THEN PERWT ELSE 0 END) / SUM(PERWT) AS urban_pct,
-        100.0 * SUM(CASE WHEN SEX = 1 THEN PERWT ELSE 0 END) / SUM(PERWT) AS male_pct,
-        100.0 * SUM(CASE WHEN LIT = 2 THEN PERWT ELSE 0 END)
-            / NULLIF(SUM(CASE WHEN LIT IN (1, 2) THEN PERWT ELSE 0 END), 0) AS lit_pct,
+        {rate("URBAN = 2", "TRUE")} AS urban_pct,
+        {rate("SEX = 1", "TRUE")} AS male_pct,
+        {rate("LIT = 2", LIT10)} AS lit_pct,
         SUM(CASE WHEN AGE < 999 THEN AGE * PERWT ELSE 0 END)
-            / NULLIF(SUM(CASE WHEN AGE < 999 THEN PERWT ELSE 0 END), 0) AS mean_age
+            / NULLIF(SUM(CASE WHEN AGE < 999 THEN PERWT ELSE 0 END), 0) AS mean_age,
+        100.0 * SUM(CASE WHEN SEX = 1 THEN PERWT ELSE 0 END) / NULLIF(SUM(CASE WHEN SEX = 2 THEN PERWT ELSE 0 END), 0) AS sex_ratio
     FROM census
+    {flt['where']}
     GROUP BY YEAR
     ORDER BY YEAR
 """)
 
-y73 = kpi_df[kpi_df["YEAR"] == 1973].iloc[0]
-y81 = kpi_df[kpi_df["YEAR"] == 1981].iloc[0]
-y98 = kpi_df[kpi_df["YEAR"] == 1998].iloc[0]
-growth_pct = 100.0 * (y98["weighted_pop"] - y73["weighted_pop"]) / y73["weighted_pop"]
+if kpi_df.empty:
+    st.warning("No data matches the current sidebar filters. Please select at least one province.")
+    st.stop()
+
+kpi_df["Year"] = kpi_df["YEAR"].astype(str)
+y_first = kpi_df.iloc[0]
+y_last = kpi_df.iloc[-1]
+y_mid = kpi_df[kpi_df["YEAR"] == 1981].iloc[0] if 1981 in kpi_df["YEAR"].values else y_last
+growth_pct = 100.0 * (y_last["weighted_pop"] - y_first["weighted_pop"]) / max(y_first["weighted_pop"], 1)
 
 c1, c2, c3, c4, c5 = st.columns(5)
 with c1:
-    kpi_card("Population (73 → 98)", f"{y73['weighted_pop']/1e6:.1f}M → {y98['weighted_pop']/1e6:.1f}M", f"1981: {y81['weighted_pop']/1e6:.1f}M · +{growth_pct:.0f}% growth")
+    kpi_card("Population (73 → 98)", f"{y_first['weighted_pop']/1e6:.1f}M → {y_last['weighted_pop']/1e6:.1f}M", f"1981: {y_mid['weighted_pop']/1e6:.1f}M · +{growth_pct:.0f}%")
 with c2:
-    kpi_card("Urban Share (73 → 98)", f"{y73['urban_pct']:.1f}% → {y98['urban_pct']:.1f}%", f"1981: {y81['urban_pct']:.1f}% · Weighted")
+    if flt["urban"] != "All":
+        kpi_card("Urban Share (73 → 98)", f"{flt['urban']} only", "Set Area to 'All' to see the urban share")
+    else:
+        kpi_card("Urban Share (73 → 98)", f"{y_first['urban_pct']:.1f}% → {y_last['urban_pct']:.1f}%", f"1981: {y_mid['urban_pct']:.1f}%")
 with c3:
-    kpi_card("Male Share (73 → 98)", f"{y73['male_pct']:.1f}% → {y98['male_pct']:.1f}%", f"1981: {y81['male_pct']:.1f}%")
+    kpi_card("Male Share (73 → 98)", f"{y_first['male_pct']:.1f}% → {y_last['male_pct']:.1f}%", f"1981: {y_mid['male_pct']:.1f}%")
 with c4:
-    kpi_card("Literacy (73 → 98)", f"{y73['lit_pct']:.1f}% → {y98['lit_pct']:.1f}%", f"1981: {y81['lit_pct']:.1f}% · Age 5+ universe")
+    kpi_card("Literacy, age 10+ (73→98)", f"{y_first['lit_pct']:.1f}% → {y_last['lit_pct']:.1f}%", f"1981: {y_mid['lit_pct']:.1f}% (weighted)")
 with c5:
-    kpi_card("Mean Age (73 → 98)", f"{y73['mean_age']:.1f} → {y98['mean_age']:.1f} yrs", f"1981: {y81['mean_age']:.1f} yrs")
+    kpi_card("Mean Age (73 → 98)", f"{y_first['mean_age']:.1f} → {y_last['mean_age']:.1f} yrs", f"1981: {y_mid['mean_age']:.1f} yrs")
 
 st.markdown("<br>", unsafe_allow_html=True)
 
-sel_year = st.radio(
-    "Filter Snapshot Charts by Census Year",
-    ["All Years", 1998, 1981, 1973],
-    horizontal=True,
-)
-snap_where = "" if sel_year == "All Years" else f"WHERE YEAR = {sel_year}"
-snap_label = "All Years (1973–1998)" if sel_year == "All Years" else str(sel_year)
+# ── Row 1: total population + growth rate per intercensal period ───────────────
+section_header(1, "How many we are", "Total population and how fast it grew between censuses")
+col1, col2 = st.columns(2)
+with col1:
+    kpi_df["pop_m"] = kpi_df["weighted_pop"] / 1e6
+    fig = bar_chart(kpi_df, x="Year", y="pop_m", label="M", height=360)
+    fig.update_traces(marker_color=[YEAR_COLORS.get(y, "#0B5D3B") for y in kpi_df["Year"]])
+    fig.update_layout(xaxis_title="Census Year", yaxis_title="Population (Millions)", showlegend=False)
+    chart_box(fig, f"Population more than doubled: {y_first['weighted_pop']/1e6:.1f}M → {y_last['weighted_pop']/1e6:.1f}M (+{growth_pct:.0f}%)")
 
-# 2. Population Trend + Year x Province
-col_left, col_right = st.columns(2)
+with col2:
+    rows = []
+    yrs = kpi_df.set_index("YEAR")["weighted_pop"]
+    for a, b in [(1973, 1981), (1981, 1998), (1973, 1998)]:
+        if a in yrs.index and b in yrs.index:
+            rows.append({"Period": f"{a}–{b}", "Growth (% per year)": 100.0 * ((yrs[b] / yrs[a]) ** (1 / (b - a)) - 1)})
+    gr = pd.DataFrame(rows)
+    if not gr.empty:
+        fig = bar_chart(gr, x="Period", y="Growth (% per year)", label="pa", height=360)
+        fig.update_traces(marker_color=["#5FA8D3", "#0B5D3B", "#8A94A6"][: len(gr)])
+        fig.update_layout(xaxis_title="", yaxis_title="Average annual growth (%)", showlegend=False)
+        chart_box(fig, f"Population grew about {gr.iloc[-1]['Growth (% per year)']:.1f}% a year between 1973 and 1998")
 
-with col_left:
-    trend_df = kpi_df.sort_values("YEAR").copy()
-    trend_df["Pop (Millions)"] = trend_df["weighted_pop"] / 1e6
-    trend_df["Year"] = trend_df["YEAR"].astype(str)
-    pct_chg = trend_df["Pop (Millions)"].pct_change() * 100.0
-    trend_df["Label"] = [
-        f"{p:.1f}M" if pd.isna(g) else f"{p:.1f}M (+{g:.1f}%)"
-        for p, g in zip(trend_df["Pop (Millions)"], pct_chg)
-    ]
-    fig_trend = px.bar(
-        trend_df,
-        x="Year",
-        y="Pop (Millions)",
-        color="Year",
-        text="Label",
-        color_discrete_map={str(k): v for k, v in YEAR_COLORS.items()},
-        height=380,
-    )
-    fig_trend.update_traces(textposition="outside")
-    fig_trend.update_layout(
-        showlegend=False,
-        xaxis_title="Census Year",
-        xaxis_type="category",
-        yaxis_title="Population (Millions)",
-        yaxis_range=[0, trend_df["Pop (Millions)"].max() * 1.18],
-    )
-    chart_box(fig_trend, "Population Growth Trajectory (1973–1998)")
+# ── Row 2: provinces over time + province share (snapshot) ─────────────────────
+section_header(2, "Where people live", "Province populations over time and each province's share")
+col3, col4 = st.columns(2)
+prov_df = run_query(f"""
+    SELECT YEAR, GEOLEV1, SUM(PERWT) / 1e6 AS pop_m
+    FROM census {flt['where']}
+    GROUP BY YEAR, GEOLEV1 ORDER BY YEAR, GEOLEV1
+""")
+prov_df["Province"] = prov_df["GEOLEV1"].map(PROVINCE_LABELS)
+prov_df["Year"] = prov_df["YEAR"].astype(str)
+with col3:
+    fig = line_chart(prov_df, x="Year", y="pop_m", color="Province", color_discrete_map=PROV_COLORS, label="M")
+    fig.update_layout(xaxis_title="Census Year", yaxis_title="Population (Millions)")
+    top_p = prov_df[prov_df["YEAR"] == prov_df["YEAR"].max()].sort_values("pop_m", ascending=False).iloc[0]
+    chart_box(fig, f"{top_p['Province']} remained the largest province ({top_p['pop_m']:.1f}M in {top_p['Year']})")
 
-with col_right:
-    prov_df = run_query("""
-        SELECT YEAR, GEOLEV1, SUM(PERWT) / 1e6 AS pop_m
-        FROM census
-        GROUP BY YEAR, GEOLEV1
-        ORDER BY YEAR, GEOLEV1
+with col4:
+    snap_prov = run_query(f"""
+        SELECT GEOLEV1, SUM(PERWT) / 1e6 AS pop_m FROM census {flt_snap['where']} GROUP BY GEOLEV1
     """)
-    prov_df["Province"] = prov_df["GEOLEV1"].map(PROVINCE_LABELS)
-    prov_df["Year"] = prov_df["YEAR"].astype(str)
-    fig_prov = bar_chart(
-        prov_df,
-        x="Year",
-        y="pop_m",
-        color="Province",
-        title="Population by Province & Year (Millions)",
-        barmode="stack",
-    )
-    chart_box(fig_prov, "Population by Province & Year (Millions)")
+    snap_prov["Province"] = snap_prov["GEOLEV1"].map(PROVINCE_LABELS)
+    fig = px.treemap(snap_prov, path=["Province"], values="pop_m", color="Province", color_discrete_map=PROV_COLORS, height=380)
+    fig.update_traces(texttemplate="<b>%{label}</b><br>%{value:.1f}M<br>%{percentRoot:.1%}", textfont_size=13)
+    snap_lbl = flt_snap["snap_label"]
+    top_s = snap_prov.sort_values("pop_m", ascending=False).iloc[0]
+    share_s = 100.0 * top_s["pop_m"] / max(snap_prov["pop_m"].sum(), 1e-6)
+    chart_box(fig, f"{top_s['Province']} held {share_s:.1f}% of the population in {snap_lbl}")
 
-# 3. Urban vs Rural + Age-Sex Pyramid
-col_u, col_p = st.columns(2)
-
-with col_u:
-    urb_df = run_query(f"""
-        SELECT URBAN, SUM(PERWT) / 1e6 AS pop_m
-        FROM census
-        {snap_where}
-        GROUP BY URBAN
+# ── Row 3: urban & rural population + literacy by sex ──────────────────────────
+section_header(3, "Cities and literacy", "Urban and rural population; literacy of men and women")
+col5, col6 = st.columns(2)
+with col5:
+    ur = run_query(f"""
+        SELECT YEAR, URBAN, SUM(PERWT) / 1e6 AS pop_m FROM census {flt['where']} GROUP BY YEAR, URBAN
     """)
-    urb_df["Area"] = urb_df["URBAN"].map(URBAN_LABELS)
-    fig_urb = donut_chart(urb_df, names="Area", values="pop_m", color_discrete_map=URBAN_COLORS)
-    chart_box(fig_urb, f"Urban vs Rural Share ({snap_label})")
+    ur["Area"] = ur["URBAN"].map(URBAN_LABELS)
+    ur["Year"] = ur["YEAR"].astype(str)
+    fig = bar_chart(ur, x="Year", y="pop_m", color="Area", barmode="stack", color_discrete_map=URBAN_COLORS, label="M")
+    fig.update_layout(xaxis_title="Census Year", yaxis_title="Population (Millions)", legend_title_text="")
+    u98 = ur[(ur["YEAR"] == ur["YEAR"].max()) & (ur["Area"] == "Urban")]["pop_m"].sum()
+    chart_box(fig, f"Urban Pakistan reached {u98:.1f}M people by {ur['YEAR'].max()}, but most people still lived in rural areas")
 
-with col_p:
-    age_where = "WHERE AGE < 999" if sel_year == "All Years" else f"WHERE YEAR = {sel_year} AND AGE < 999"
-    age_sex_df = run_query(f"""
-        SELECT
-            CASE
-                WHEN AGE < 15 THEN '0–14'
-                WHEN AGE < 25 THEN '15–24'
-                WHEN AGE < 45 THEN '25–44'
-                WHEN AGE < 65 THEN '45–64'
-                ELSE '65+'
-            END AS age_group,
-            CASE
-                WHEN AGE < 15 THEN 1
-                WHEN AGE < 25 THEN 2
-                WHEN AGE < 45 THEN 3
-                WHEN AGE < 65 THEN 4
-                ELSE 5
-            END AS sort_order,
-            CASE WHEN SEX = 1 THEN 'Male' ELSE 'Female' END AS Sex,
-            SUM(PERWT) / 1e6 AS pop_m
-        FROM census
-        {age_where}
-        GROUP BY age_group, sort_order, Sex
-        ORDER BY sort_order, Sex
+with col6:
+    lit_trend = run_query(f"""
+        SELECT YEAR, CASE WHEN SEX = 1 THEN 'Male' ELSE 'Female' END AS Sex, {rate("LIT = 2", LIT10)} AS lit_rate
+        FROM census {flt['where']} GROUP BY YEAR, Sex ORDER BY YEAR, Sex
     """)
-    fig_age = bar_chart(
-        age_sex_df,
-        x="age_group",
-        y="pop_m",
-        color="Sex",
-        title="",
-        barmode="group",
-        color_discrete_map={"Male": "#01411C", "Female": "#10B981"},
-    )
-    fig_age.update_layout(xaxis_title="Age Group", yaxis_title="Population (Millions)")
-    chart_box(fig_age, f"Population by Age Group & Gender ({snap_label})")
+    lit_trend["Year"] = lit_trend["YEAR"].astype(str)
+    fig = line_chart(lit_trend, x="Year", y="lit_rate", color="Sex", color_discrete_map=SEX_COLORS, label="pct")
+    fig.update_layout(xaxis_title="Census Year", yaxis_title="Literacy rate, age 10+ (%)")
+    last = lit_trend[lit_trend["YEAR"] == lit_trend["YEAR"].max()].set_index("Sex")["lit_rate"]
+    chart_box(fig, f"Literacy (10+) reached {last.get('Male', float('nan')):.1f}% for men vs {last.get('Female', float('nan')):.1f}% for women")
+    warning_banner("⚠️ Trend caution: compared with official census tables, the 1981 sample <b>understates</b> literacy (23.3% vs official 26.2%) and the 1973 sample <b>overstates</b> it (26.7% vs 21.7% in the 1972 census). Officially, literacy rose steadily 21.7% → 26.2% → 43.9%. The 1998 sample matches the official figure (43.8% vs 43.9%). See the <i>Then &amp; Now</i> page.")
 
-# 4. Literacy Trend & Province Share
-col_l, col_s = st.columns(2)
-
-with col_l:
-    lit_trend = run_query("""
-        SELECT YEAR,
-               CASE WHEN SEX = 1 THEN 'Male' ELSE 'Female' END AS Sex,
-               100.0 * SUM(CASE WHEN LIT = 2 THEN PERWT ELSE 0 END)
-                   / NULLIF(SUM(CASE WHEN LIT IN (1, 2) THEN PERWT ELSE 0 END), 0) AS lit_rate
-        FROM census
-        GROUP BY YEAR, Sex
-        ORDER BY YEAR, Sex
+# ── Row 4: age structure + marital composition ─────────────────────────────────
+section_header(4, "Age and marriage", "How young the population is and how marital status changed")
+col7, col8 = st.columns(2)
+with col7:
+    bands = run_query(f"""
+        SELECT YEAR, {BAND_SQL} AS band, SUM(PERWT) AS pop
+        FROM census WHERE AGE < 999 {flt['and']} GROUP BY YEAR, band
     """)
-    fig_lit = line_chart(
-        lit_trend,
-        x="YEAR",
-        y="lit_rate",
-        color="Sex",
-        title="",
-        color_discrete_map={"Male": "#01411C", "Female": "#10B981"},
-    )
-    fig_lit.update_layout(xaxis_title="Census Year", yaxis_title="Literacy Rate (%)")
-    chart_box(fig_lit, "Literacy Rate Trend by Gender (1973–1998)")
+    bands["Year"] = bands["YEAR"].astype(str)
+    fig = stacked_share_bar(bands, cat="Year", group="band", value="pop", order=BAND_ORDER,
+                            color_discrete_map=BAND_COLORS, orientation="v")
+    fig.update_layout(xaxis_title="Census Year", yaxis_title="Share of population (%)")
+    ch = bands[bands["band"] == BAND_ORDER[0]].set_index("Year")["pop"] / bands.groupby("Year")["pop"].sum() * 100
+    chart_box(fig, f"About {ch.mean():.0f}% of Pakistanis were children under 15 in every census")
 
-with col_s:
-    p98 = prov_df[prov_df["YEAR"] == 1998].copy()
-    fig_tree = px.treemap(
-        p98,
-        path=["Province"],
-        values="pop_m",
-        color="pop_m",
-        color_continuous_scale="Greens",
-    )
-    fig_tree.update_traces(textinfo="label+percent root")
-    chart_box(fig_tree, "Province Population Share (1998 Treemap)")
-
-# 5. Age Bands & Sex Ratio
-col_b, col_sr = st.columns(2)
-
-with col_b:
-    band_df = run_query("""
-        SELECT YEAR,
-               CASE
-                   WHEN AGE < 15 THEN '0–14 (Children)'
-                   WHEN AGE < 65 THEN '15–64 (Working Age)'
-                   ELSE '65+ (Seniors)'
-               END AS band,
-               SUM(PERWT) AS pop
-        FROM census
-        WHERE AGE < 999
-        GROUP BY YEAR, band
-        ORDER BY YEAR, band
+with col8:
+    mar = run_query(f"""
+        SELECT YEAR, MARST, SUM(PERWT) AS pop FROM census WHERE {MAR15} {flt['and']} GROUP BY YEAR, MARST
     """)
-    band_df["Share (%)"] = band_df.groupby("YEAR")["pop"].transform(lambda s: 100.0 * s / s.sum())
-    band_df["Year"] = band_df["YEAR"].astype(str)
-    fig_band = bar_chart(band_df, x="Year", y="Share (%)", color="band", title="", barmode="stack")
-    fig_band.update_layout(yaxis_title="Share (%)")
-    chart_box(fig_band, "Age Structure: Children vs Working Age vs Seniors")
+    mar["Status"] = mar["MARST"].map(MARST_LABELS)
+    mar["Year"] = mar["YEAR"].astype(str)
+    fig = stacked_share_bar(mar, cat="Year", group="Status", value="pop", order=list(MARST_LABELS.values()),
+                            color_discrete_map=MARST_COLORS, orientation="v")
+    fig.update_layout(xaxis_title="Census Year", yaxis_title="Share of population 15+ (%)")
+    nm = mar[mar["MARST"] == 1].set_index("Year")["pop"] / mar.groupby("Year")["pop"].sum() * 100
+    chart_box(fig, f"Never-married adults (15+) rose from {nm.iloc[0]:.0f}% to {nm.iloc[-1]:.0f}%")
 
-with col_sr:
-    sr_df = run_query("""
-        SELECT YEAR, GEOLEV1,
-               100.0 * SUM(CASE WHEN SEX = 1 THEN PERWT ELSE 0 END)
-                   / NULLIF(SUM(CASE WHEN SEX = 2 THEN PERWT ELSE 0 END), 0) AS sex_ratio
-        FROM census
-        GROUP BY YEAR, GEOLEV1
-        ORDER BY YEAR, GEOLEV1
+# ── Row 5: education attainment + sex ratio ────────────────────────────────────
+section_header(5, "Education and sex balance", "Schooling of adults and the balance of men and women")
+col9, col10 = st.columns(2)
+with col9:
+    edu = run_query(f"""
+        SELECT YEAR, {EDU_LEVEL_SQL} AS level, SUM(PERWT) AS pop
+        FROM census WHERE {ADULT25} AND {EDU_VALID_SQL} {flt['and']} GROUP BY YEAR, level
     """)
-    sr_df["Province"] = sr_df["GEOLEV1"].map(PROVINCE_LABELS)
-    sr_df["Year"] = sr_df["YEAR"].astype(str)
-    fig_sr = bar_chart(
-        sr_df,
-        x="Province",
-        y="sex_ratio",
-        color="Year",
-        title="",
-        color_discrete_map={str(k): v for k, v in YEAR_COLORS.items()},
-    )
-    fig_sr.update_layout(xaxis_title="", yaxis_title="Males per 100 Females")
-    chart_box(fig_sr, "Gender Balance: Males per 100 Females")
+    edu["Year"] = edu["YEAR"].astype(str)
+    fig = stacked_share_bar(edu, cat="Year", group="level", value="pop", order=EDU_LEVEL_ORDER,
+                            color_discrete_map=EDU_COLORS, orientation="v")
+    fig.update_layout(xaxis_title="Census Year", yaxis_title="Share of adults 25+ (%)")
+    no = edu[edu["level"] == EDU_LEVEL_ORDER[0]].set_index("Year")["pop"] / edu.groupby("Year")["pop"].sum() * 100
+    chart_box(fig, f"Adults (25+) with no or incomplete primary schooling fell from {no.iloc[0]:.0f}% to {no.iloc[-1]:.0f}%")
 
-# 6. Marital Status & Mean Age by Province
-col_m, col_ma = st.columns(2)
+with col10:
+    fig = bar_chart(kpi_df, x="Year", y="sex_ratio", label="num", height=380)
+    fig.update_traces(marker_color="#1F6F8B", texttemplate="%{y:.0f}")
+    fig.add_hline(y=100, line_dash="dot", line_color="#94A3B8", annotation_text="Balance (100)", annotation_position="bottom right")
+    fig.update_layout(xaxis_title="Census Year", yaxis_title="Males per 100 females", showlegend=False)
+    chart_box(fig, f"Sex ratio moved toward balance: {y_first['sex_ratio']:.0f} → {y_last['sex_ratio']:.0f} males per 100 females")
 
-with col_m:
-    mar_df = run_query("""
-        SELECT YEAR,
-               CASE MARST
-                   WHEN 1 THEN 'Never Married'
-                   WHEN 2 THEN 'Married'
-                   WHEN 3 THEN 'Separated / Divorced'
-                   WHEN 4 THEN 'Widowed'
-               END AS status,
-               SUM(PERWT) AS pop
-        FROM census
-        WHERE MARST IN (1, 2, 3, 4)
-        GROUP BY YEAR, status
-        ORDER BY YEAR, status
-    """)
-    mar_df["Share (%)"] = mar_df.groupby("YEAR")["pop"].transform(lambda s: 100.0 * s / s.sum())
-    mar_df["Year"] = mar_df["YEAR"].astype(str)
-    fig_mar = bar_chart(mar_df, x="Year", y="Share (%)", color="status", title="", barmode="stack")
-    fig_mar.update_layout(yaxis_title="Share (%)")
-    chart_box(fig_mar, "Marital Status Composition (1973–1998)")
-
-with col_ma:
-    ma_df = run_query("""
-        SELECT YEAR, GEOLEV1, SUM(AGE * PERWT) / SUM(PERWT) AS mean_age
-        FROM census
-        WHERE AGE < 999
-        GROUP BY YEAR, GEOLEV1
-        ORDER BY YEAR, GEOLEV1
-    """)
-    ma_df["Province"] = ma_df["GEOLEV1"].map(PROVINCE_LABELS)
-    ma_df["Year"] = ma_df["YEAR"].astype(str)
-    fig_ma = bar_chart(
-        ma_df,
-        x="Province",
-        y="mean_age",
-        color="Year",
-        title="",
-        color_discrete_map={str(k): v for k, v in YEAR_COLORS.items()},
-    )
-    fig_ma.update_layout(xaxis_title="", yaxis_title="Mean Age (Years)")
-    chart_box(fig_ma, "Average Age by Province (1973–1998)")
-
-# 4. Coverage Strip & Sample vs Weighted Table
 caveat_banner(
-    "<b>Coverage & Data Notes:</b> FATA, Gilgit-Baltistan & AJK are not in this IPUMS extract. "
-    "Islamabad is merged with Punjab (<code>GEOLEV1 = 586003</code>). "
-    "Housing variables exist <b>only in 1998</b>; Labour/Work variables exist <b>only in 1973</b>; "
-    "1981 has no household structure (<code>PERNUM = 1</code>)."
+    f"<b>Key Takeaways:</b> Population grew <b>+{growth_pct:.0f}%</b> from 1973 to 1998; "
+    f"urban share rose from <b>{y_first['urban_pct']:.1f}%</b> to <b>{y_last['urban_pct']:.1f}%</b>; "
+    f"literacy reached <b>{y_last['lit_pct']:.1f}%</b> in 1998. "
+    "<i>All figures are weighted (PERWT). FATA, GB & AJK are excluded; Islamabad is merged with Punjab; "
+    "literacy is for age 10+, marital status for 15+ and attainment for 25+ in every year.</i>"
 )
-
-st.subheader("Sample Size vs Weighted Population")
-tbl = kpi_df[["YEAR", "sample_rows", "weighted_pop", "urban_pct", "lit_pct"]].copy()
-tbl.columns = ["Census Year", "Sample Rows", "Weighted Population", "Urban (%)", "Literacy (%)"]
-tbl["Sample Rows"] = tbl["Sample Rows"].map("{:,.0f}".format)
-tbl["Weighted Population"] = tbl["Weighted Population"].map("{:,.0f}".format)
-tbl["Urban (%)"] = tbl["Urban (%)"].map("{:.1f}%".format)
-tbl["Literacy (%)"] = tbl["Literacy (%)"].map("{:.1f}%".format)
-st.dataframe(tbl, use_container_width=True, hide_index=True)

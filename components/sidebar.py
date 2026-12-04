@@ -1,31 +1,46 @@
-"""Sidebar component with hero header, navigation only, and footer pill."""
+"""Sidebar component with hero header, navigation, and global filters."""
 
 import streamlit as st
+from utils.labels import PROVINCE_LABELS
+from ui.brand import logo_img
 
 
 def render_sidebar_chrome() -> None:
-    """Render the top hero card and bottom status pill in the sidebar."""
+    """Render the top hero card and global filters in the sidebar."""
     with st.sidebar:
         st.markdown(
-            """
+            f"""
             <div class="sidebar-hero">
-                <div class="eyebrow">IPUMS MICRODATA</div>
+                {logo_img()}
                 <div class="title">Pakistan Census Dashboard</div>
-                <div class="subtitle">1973 – 1998 Population & Housing</div>
+                <div class="subtitle">Census microdata 1973 – 1998 · with official 2017 &amp; 2023 context</div>
             </div>
             """,
             unsafe_allow_html=True,
         )
 
 
-def render_sidebar_footer() -> None:
-    """Render the bottom record count pill in the sidebar."""
+def render_sidebar_filters() -> None:
+    """Render global Year, Province, and Urban/Rural filters in the sidebar."""
     with st.sidebar:
-        st.markdown(
-            """
-            <div class="sidebar-footer-pill">
-                22,988,414 Person Records (1973–1998)
-            </div>
-            """,
-            unsafe_allow_html=True,
+        st.markdown("---")
+        st.markdown('<div class="sidebar-filter-title">Filters</div>', unsafe_allow_html=True)
+        st.selectbox(
+            "Census Year",
+            ["All Years", "1998", "1981", "1973"],
+            index=0,
+            key="filter_year",
+        )
+        st.multiselect(
+            "Province",
+            list(PROVINCE_LABELS.values()),
+            default=list(PROVINCE_LABELS.values()),
+            key="filter_provinces",
+        )
+        st.radio(
+            "Area",
+            ["All", "Urban", "Rural"],
+            index=0,
+            horizontal=True,
+            key="filter_urban",
         )

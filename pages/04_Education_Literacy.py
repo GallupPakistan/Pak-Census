@@ -1,186 +1,204 @@
-"""04. Education & Literacy — Literacy trends, gender/urban gaps, and educational attainment."""
+"""04. Education & Literacy — literacy by place, sex and age; attainment and graduates."""
 
 import streamlit as st
+import pandas as pd
 from components.topbar import render_topbar
-from components.cards import kpi_card, caveat_banner
+from components.cards import kpi_card, caveat_banner, year_filter_note, section_header
 from utils.db import run_query
-from utils.labels import PROVINCE_LABELS, SEX_LABELS, URBAN_LABELS
-from ui.theme import SEX_COLORS, URBAN_COLORS, YEAR_COLORS
-from charts.common import bar_chart, line_chart, donut_chart, chart_box
+from utils.filters import get_filter_clauses
+from utils.labels import PROVINCE_LABELS, SEX_LABELS, EDU_LEVEL_ORDER, EDU_LEVEL_SQL, EDU_VALID_SQL
+from utils.sql import rate, LIT10, ADULT25, MATRIC_PLUS
+from ui.theme import SEX_COLORS, YEAR_COLORS, PROV_COLORS
+from charts.common import bar_chart, line_chart, dumbbell_chart, heatmap_chart, chart_box
 
 render_topbar(
     title="Education & Literacy",
-    subtitle="Literacy rates and educational attainment across 1973, 1981 & 1998",
+    subtitle="Literacy by province, sex and age; educational attainment, graduates and household heads",
 )
+year_filter_note("snapshot", "literacy by age & sex and attainment by sex")
 
-# 1. KPI Cards (All 3 Years, Age 5+ Universe)
-kpi_df = run_query("""
-    SELECT
-        YEAR,
-        100.0 * SUM(CASE WHEN LIT = 2 THEN PERWT ELSE 0 END)
-            / NULLIF(SUM(CASE WHEN LIT IN (1, 2) THEN PERWT ELSE 0 END), 0) AS overall_lit,
-        100.0 * SUM(CASE WHEN LIT = 2 AND SEX = 1 THEN PERWT ELSE 0 END)
-            / NULLIF(SUM(CASE WHEN LIT IN (1, 2) AND SEX = 1 THEN PERWT ELSE 0 END), 0) AS male_lit,
-        100.0 * SUM(CASE WHEN LIT = 2 AND SEX = 2 THEN PERWT ELSE 0 END)
-            / NULLIF(SUM(CASE WHEN LIT IN (1, 2) AND SEX = 2 THEN PERWT ELSE 0 END), 0) AS female_lit,
-        100.0 * SUM(CASE WHEN LIT = 2 AND URBAN = 2 THEN PERWT ELSE 0 END)
-            / NULLIF(SUM(CASE WHEN LIT IN (1, 2) AND URBAN = 2 THEN PERWT ELSE 0 END), 0) AS urban_lit,
-        100.0 * SUM(CASE WHEN LIT = 2 AND URBAN = 1 THEN PERWT ELSE 0 END)
-            / NULLIF(SUM(CASE WHEN LIT IN (1, 2) AND URBAN = 1 THEN PERWT ELSE 0 END), 0) AS rural_lit
-    FROM census
-    GROUP BY YEAR
-    ORDER BY YEAR
+flt = get_filter_clauses(use_year=False)
+flt_snap = get_filter_clauses(use_year=True, snapshot=True)
+snap_lbl = flt_snap["snap_label"]
+EDU_OK = ADULT25 + " AND EDUCPK > 0 AND EDUCPK < 999"
+
+kpi_df = run_query(f"""
+    SELECT YEAR,
+           {rate("LIT = 2", LIT10)} AS overall_lit,
+           {rate("LIT = 2", LIT10 + " AND SEX = 1")} AS male_lit,
+           {rate("LIT = 2", LIT10 + " AND SEX = 2")} AS female_lit,
+           {rate("LIT = 2", LIT10 + " AND URBAN = 2")} AS urban_lit,
+           {rate("LIT = 2", LIT10 + " AND URBAN = 1")} AS rural_lit,
+           SUM(CASE WHEN LIT = 2 AND AGE >= 10 AND AGE < 999 AND SEX = 1 THEN PERWT ELSE 0 END) / 1e6 AS lit_m_male,
+           SUM(CASE WHEN LIT = 2 AND AGE >= 10 AND AGE < 999 AND SEX = 2 THEN PERWT ELSE 0 END) / 1e6 AS lit_m_female,
+           SUM(CASE WHEN {ADULT25} AND EDUCPK BETWEEN 410 AND 424 AND SEX = 1 THEN PERWT ELSE 0 END) / 1e3 AS grad_k_male,
+           SUM(CASE WHEN {ADULT25} AND EDUCPK BETWEEN 410 AND 424 AND SEX = 2 THEN PERWT ELSE 0 END) / 1e3 AS grad_k_female
+    FROM census {flt['where']}
+    GROUP BY YEAR ORDER BY YEAR
 """)
+if kpi_df.empty:
+    st.warning("No data matches the current sidebar filters.")
+    st.stop()
 
-y73 = kpi_df[kpi_df["YEAR"] == 1973].iloc[0]
-y81 = kpi_df[kpi_df["YEAR"] == 1981].iloc[0]
-y98 = kpi_df[kpi_df["YEAR"] == 1998].iloc[0]
-
+kpi_df["Year"] = kpi_df["YEAR"].astype(str)
+y73 = kpi_df.iloc[0]
+y98 = kpi_df.iloc[-1]
+y81 = kpi_df[kpi_df["YEAR"] == 1981].iloc[0] if 1981 in kpi_df["YEAR"].values else y98
 c1, c2, c3, c4, c5 = st.columns(5)
 with c1:
-    kpi_card("Overall Literacy (73→98)", f"{y73['overall_lit']:.1f}% → {y98['overall_lit']:.1f}%", f"1981: {y81['overall_lit']:.1f}%")
+    kpi_card("Literacy, age 10+ (73→98)", f"{y73['overall_lit']:.1f}% → {y98['overall_lit']:.1f}%", f"1981: {y81['overall_lit']:.1f}% (weighted)")
 with c2:
-    kpi_card("Male Literacy (73→98)", f"{y73['male_lit']:.1f}% → {y98['male_lit']:.1f}%", f"1981: {y81['male_lit']:.1f}%")
+    kpi_card("Male, age 10+ (73→98)", f"{y73['male_lit']:.1f}% → {y98['male_lit']:.1f}%", f"1981: {y81['male_lit']:.1f}%")
 with c3:
-    kpi_card("Female Literacy (73→98)", f"{y73['female_lit']:.1f}% → {y98['female_lit']:.1f}%", f"1981: {y81['female_lit']:.1f}%")
+    kpi_card("Female, age 10+ (73→98)", f"{y73['female_lit']:.1f}% → {y98['female_lit']:.1f}%", f"1981: {y81['female_lit']:.1f}%")
 with c4:
-    kpi_card("Urban Literacy (73→98)", f"{y73['urban_lit']:.1f}% → {y98['urban_lit']:.1f}%", f"1981: {y81['urban_lit']:.1f}%")
+    kpi_card("Urban, age 10+ (73→98)", f"{y73['urban_lit']:.1f}% → {y98['urban_lit']:.1f}%", f"1981: {y81['urban_lit']:.1f}%")
 with c5:
-    kpi_card("Rural Literacy (73→98)", f"{y73['rural_lit']:.1f}% → {y98['rural_lit']:.1f}%", f"1981: {y81['rural_lit']:.1f}%")
+    kpi_card("Rural, age 10+ (73→98)", f"{y73['rural_lit']:.1f}% → {y98['rural_lit']:.1f}%", f"1981: {y81['rural_lit']:.1f}%")
 
 st.markdown("<br>", unsafe_allow_html=True)
 
-# Global Controls
-col_ctrl1, col_ctrl2 = st.columns(2)
-with col_ctrl1:
-    sel_yr = st.radio("Filter Snapshot Charts by Census Year", ["All Years", 1998, 1981, 1973], horizontal=True)
-with col_ctrl2:
-    age_univ = st.radio("Literacy Age Group", ["All (Age 5+)", "Adults (Age 15+)"], horizontal=True)
-
-age_filter = "AGE >= 15 AND AGE < 999" if "15+" in age_univ else "1=1"
-snap_label = "All Years (1973–1998)" if sel_yr == "All Years" else str(sel_yr)
-yr_filter = "1=1" if sel_yr == "All Years" else f"YEAR = {sel_yr}"
-
-# Row 1: Literacy by Gender (Line) + Literacy by Urban/Rural (Line)
+# ── Row 1: province dumbbell + female literacy heatmap ────────────────────────
+section_header(1, "Literacy by province", "Gains since 1973 and the position of women")
 col1, col2 = st.columns(2)
-
 with col1:
-    lit_sex = run_query(f"""
-        SELECT YEAR, SEX,
-               100.0 * SUM(CASE WHEN LIT = 2 THEN PERWT ELSE 0 END)
-                   / NULLIF(SUM(CASE WHEN LIT IN (1, 2) THEN PERWT ELSE 0 END), 0) AS lit_rate
-        FROM census
-        WHERE {age_filter}
-        GROUP BY YEAR, SEX
-        ORDER BY YEAR, SEX
+    db = run_query(f"""
+        SELECT GEOLEV1,
+               {rate("LIT = 2", LIT10 + " AND YEAR = 1973")} AS lit_1973,
+               {rate("LIT = 2", LIT10 + " AND YEAR = 1998")} AS lit_1998
+        FROM census {flt['where']} GROUP BY GEOLEV1
     """)
-    lit_sex["Sex"] = lit_sex["SEX"].map(SEX_LABELS)
-    fig1 = line_chart(lit_sex, x="YEAR", y="lit_rate", color="Sex", color_discrete_map=SEX_COLORS)
-    fig1.update_layout(xaxis_title="Census Year", xaxis_type="category", yaxis_title="Literacy Rate (%)")
-    chart_box(fig1, "Literacy Rate Trend by Gender")
+    db["Province"] = db["GEOLEV1"].map(PROVINCE_LABELS)
+    db = db.sort_values("lit_1998")
+    fig = dumbbell_chart(db, y_col="Province", x1_col="lit_1973", x2_col="lit_1998", x_title="Literacy rate, age 10+ (%)")
+    allup = bool((db["lit_1998"] > db["lit_1973"]).all())
+    gain = (db["lit_1998"] - db["lit_1973"])
+    t = (f"Literacy (10+) rose in every province 1973→98 (gains of {gain.min():.0f}–{gain.max():.0f} points), but gaps persisted"
+         if allup else "Literacy (10+) by province, 1973 vs 1998")
+    chart_box(fig, t)
 
 with col2:
-    lit_urb = run_query(f"""
-        SELECT YEAR, URBAN,
-               100.0 * SUM(CASE WHEN LIT = 2 THEN PERWT ELSE 0 END)
-                   / NULLIF(SUM(CASE WHEN LIT IN (1, 2) THEN PERWT ELSE 0 END), 0) AS lit_rate
-        FROM census
-        WHERE {age_filter}
-        GROUP BY YEAR, URBAN
-        ORDER BY YEAR, URBAN
+    fh = run_query(f"""
+        SELECT YEAR, GEOLEV1, {rate("LIT = 2", LIT10 + " AND SEX = 2")} AS f_lit
+        FROM census {flt['where']} GROUP BY YEAR, GEOLEV1
     """)
-    lit_urb["Area"] = lit_urb["URBAN"].map(URBAN_LABELS)
-    fig2 = line_chart(lit_urb, x="YEAR", y="lit_rate", color="Area", color_discrete_map=URBAN_COLORS)
-    fig2.update_layout(xaxis_title="Census Year", xaxis_type="category", yaxis_title="Literacy Rate (%)")
-    chart_box(fig2, "Literacy Rate Trend: Urban vs Rural")
+    fh["Province"] = fh["GEOLEV1"].map(PROVINCE_LABELS)
+    fh["Year"] = fh["YEAR"].astype(str)
+    fig = heatmap_chart(fh, x="Year", y="Province", z="f_lit", height=380, text_fmt=".1f")
+    fig.update_layout(xaxis_title="Census Year", yaxis_title="", coloraxis_colorbar_title="Female lit. %")
+    lo = fh[fh["YEAR"] == fh["YEAR"].max()].sort_values("f_lit").iloc[0]
+    chart_box(fig, f"Female literacy (10+, %) stayed lowest in {lo['Province']} ({lo['f_lit']:.1f}% in {lo['Year']})")
 
-# Row 2: Literacy by Province + Educational Attainment by Year
+# ── Row 2: literacy by age & sex (snapshot) + literacy by age across years ────
+section_header(2, "Literacy by age", "Young vs old, men vs women, and generational change")
+AGE_LIT = """CASE WHEN AGE < 15 THEN '10–14' WHEN AGE < 20 THEN '15–19' WHEN AGE < 25 THEN '20–24'
+    WHEN AGE < 35 THEN '25–34' WHEN AGE < 45 THEN '35–44' WHEN AGE < 55 THEN '45–54'
+    WHEN AGE < 65 THEN '55–64' ELSE '65+' END"""
+AGE_LIT_ORDER = ["10–14", "15–19", "20–24", "25–34", "35–44", "45–54", "55–64", "65+"]
 col3, col4 = st.columns(2)
-
 with col3:
-    lit_prov = run_query(f"""
-        SELECT YEAR, GEOLEV1,
-               100.0 * SUM(CASE WHEN LIT = 2 THEN PERWT ELSE 0 END)
-                   / NULLIF(SUM(CASE WHEN LIT IN (1, 2) THEN PERWT ELSE 0 END), 0) AS lit_rate
-        FROM census
-        WHERE {age_filter}
-        GROUP BY YEAR, GEOLEV1
-        ORDER BY YEAR, GEOLEV1
+    las = run_query(f"""
+        SELECT SEX, {AGE_LIT} AS age_group, {rate("LIT = 2", LIT10 + " AND AGE >= 15")} AS lit
+        FROM census WHERE AGE >= 15 AND AGE < 999 {flt_snap['and']} GROUP BY SEX, age_group
     """)
-    lit_prov["Province"] = lit_prov["GEOLEV1"].map(PROVINCE_LABELS)
-    lit_prov["Year"] = lit_prov["YEAR"].astype(str)
-    fig3 = bar_chart(
-        lit_prov, x="Province", y="lit_rate", color="Year",
-        color_discrete_map={str(k): v for k, v in YEAR_COLORS.items()},
-    )
-    fig3.update_layout(xaxis_title="", yaxis_title="Literacy Rate (%)")
-    chart_box(fig3, "Literacy Rate (%) by Province & Year")
+    las["Sex"] = las["SEX"].map(SEX_LABELS)
+    las["o"] = las["age_group"].map({a: i for i, a in enumerate(AGE_LIT_ORDER)})
+    las = las.sort_values(["Sex", "o"])
+    fig = line_chart(las, x="age_group", y="lit", color="Sex", color_discrete_map=SEX_COLORS, label="pct0")
+    fig.update_layout(xaxis_title="Age group (15+)", yaxis_title="Literacy rate (%)")
+    young = las[las["age_group"] == "15–19"].set_index("Sex")["lit"]
+    chart_box(fig, f"Among 15–19 year olds in {snap_lbl}: {young.get('Male', 0):.0f}% of boys vs {young.get('Female', 0):.0f}% of girls were literate")
 
 with col4:
-    edu_df = run_query("""
-        SELECT YEAR,
-               CASE
-                   WHEN EDUCPK = 100 THEN 'None'
-                   WHEN EDUCPK IN (210, 220) THEN 'Primary'
-                   WHEN EDUCPK = 230 THEN 'Middle'
-                   WHEN EDUCPK = 310 THEN 'Matric'
-                   WHEN EDUCPK = 320 THEN 'Intermediate'
-                   WHEN EDUCPK >= 410 AND EDUCPK < 999 THEN 'Bachelor+'
-                   ELSE 'Other'
-               END AS level,
-               SUM(PERWT) AS pop
-        FROM census
-        WHERE EDUCPK > 0 AND EDUCPK < 999
-        GROUP BY YEAR, level
-        ORDER BY YEAR
+    lay = run_query(f"""
+        SELECT YEAR, {AGE_LIT} AS age_group, {rate("LIT = 2", LIT10)} AS lit
+        FROM census WHERE AGE >= 10 AND AGE < 999 {flt['and']} GROUP BY YEAR, age_group
     """)
-    edu_df["Share (%)"] = edu_df.groupby("YEAR")["pop"].transform(lambda s: 100.0 * s / s.sum())
-    edu_df["Year"] = edu_df["YEAR"].astype(str)
-    fig4 = bar_chart(edu_df, x="Year", y="Share (%)", color="level", barmode="stack")
-    fig4.update_layout(xaxis_title="Census Year", yaxis_title="Share (%)")
-    chart_box(fig4, "Educational Attainment Breakdown (1973–1998)")
+    lay["Year"] = lay["YEAR"].astype(str)
+    lay["o"] = lay["age_group"].map({a: i for i, a in enumerate(AGE_LIT_ORDER)})
+    lay = lay.sort_values(["Year", "o"])
+    fig = line_chart(lay, x="age_group", y="lit", color="Year", color_discrete_map=YEAR_COLORS, label="pct0")
+    fig.update_layout(xaxis_title="Age group", yaxis_title="Literacy rate (%)")
+    chart_box(fig, "Each new generation was more literate than the one before — gains were concentrated among the young")
 
-# Row 3: Snapshot Literacy Donut + Snapshot Attainment by Gender
+# ── Row 3: attainment by sex (snapshot) + Matric+ by province over time ───────
+section_header(3, "Educational attainment", "Highest level completed by adults aged 25+")
 col5, col6 = st.columns(2)
-
 with col5:
-    lit_snap = run_query(f"""
-        SELECT CASE WHEN LIT = 2 THEN 'Literate' ELSE 'Illiterate' END AS status,
-               SUM(PERWT) / 1e6 AS pop_m
-        FROM census
-        WHERE LIT IN (1, 2) AND {age_filter} AND {yr_filter}
-        GROUP BY status
+    es = run_query(f"""
+        SELECT SEX, {EDU_LEVEL_SQL} AS level, SUM(PERWT) AS pop
+        FROM census WHERE {ADULT25} AND {EDU_VALID_SQL} {flt_snap['and']} GROUP BY SEX, level
     """)
-    fig5 = donut_chart(
-        lit_snap, names="status", values="pop_m",
-        color_discrete_map={"Literate": "#01411C", "Illiterate": "#94A3B8"},
-    )
-    chart_box(fig5, f"Literate vs Illiterate Split ({snap_label})")
+    es["Sex"] = es["SEX"].map(SEX_LABELS)
+    es["Share (%)"] = es.groupby("SEX")["pop"].transform(lambda s: 100.0 * s / s.sum())
+    fig = bar_chart(es, x="Share (%)", y="level", color="Sex", barmode="group", orientation="h",
+                    color_discrete_map=SEX_COLORS, label="pct")
+    fig.update_yaxes(categoryorder="array", categoryarray=EDU_LEVEL_ORDER)
+    fig.update_layout(xaxis_title="Share of adults 25+ (%)", yaxis_title="", legend_title_text="")
+    hs = es[es["level"].isin(["Matric", "Intermediate", "Bachelor+"])].groupby("Sex")["Share (%)"].sum()
+    chart_box(fig, f"Matric or higher in {snap_lbl}: {hs.get('Male', 0):.1f}% of men vs {hs.get('Female', 0):.1f}% of women (25+)")
 
 with col6:
-    edu_sex = run_query(f"""
-        SELECT SEX,
-               CASE
-                   WHEN EDUCPK = 100 THEN 'None'
-                   WHEN EDUCPK IN (210, 220) THEN 'Primary'
-                   WHEN EDUCPK = 230 THEN 'Middle'
-                   WHEN EDUCPK = 310 THEN 'Matric'
-                   WHEN EDUCPK = 320 THEN 'Intermediate'
-                   WHEN EDUCPK >= 410 AND EDUCPK < 999 THEN 'Bachelor+'
-                   ELSE 'Other'
-               END AS level,
-               SUM(PERWT) AS pop
-        FROM census
-        WHERE EDUCPK > 0 AND EDUCPK < 999 AND {yr_filter}
-        GROUP BY SEX, level
+    mp = run_query(f"""
+        SELECT YEAR, GEOLEV1, {rate(MATRIC_PLUS, EDU_OK)} AS matric_pct
+        FROM census {flt['where']} GROUP BY YEAR, GEOLEV1
     """)
-    edu_sex["Sex"] = edu_sex["SEX"].map(SEX_LABELS)
-    edu_sex["Share (%)"] = edu_sex.groupby("SEX")["pop"].transform(lambda s: 100.0 * s / s.sum())
-    fig6 = bar_chart(edu_sex, x="Sex", y="Share (%)", color="level", barmode="stack")
-    fig6.update_layout(xaxis_title="", yaxis_title="Share (%)")
-    chart_box(fig6, f"Educational Attainment by Gender ({snap_label})")
+    mp["Province"] = mp["GEOLEV1"].map(PROVINCE_LABELS)
+    mp["Year"] = mp["YEAR"].astype(str)
+    fig = bar_chart(mp, x="Province", y="matric_pct", color="Year", barmode="group", color_discrete_map=YEAR_COLORS, label="pct")
+    fig.update_layout(xaxis_title="", yaxis_title="Adults 25+ with Matric or higher (%)")
+    t = mp[mp["YEAR"] == mp["YEAR"].max()].sort_values("matric_pct").iloc[-1]
+    chart_box(fig, f"{t['Province']} led on Matric-or-higher adults ({t['matric_pct']:.1f}% in {t['Year']})")
 
+# ── Row 4: literate population (millions) + graduates (thousands) ─────────────
+section_header(4, "Numbers of educated people", "Literate people and graduates")
+col7, col8 = st.columns(2)
+with col7:
+    lm = kpi_df.melt(id_vars="Year", value_vars=["lit_m_male", "lit_m_female"], var_name="Sex", value_name="Millions")
+    lm["Sex"] = lm["Sex"].map({"lit_m_male": "Male", "lit_m_female": "Female"})
+    fig = bar_chart(lm, x="Year", y="Millions", color="Sex", barmode="group", color_discrete_map=SEX_COLORS, label="M")
+    fig.update_layout(xaxis_title="Census Year", yaxis_title="Literate people aged 10+ (Millions)", legend_title_text="")
+    tot = kpi_df["lit_m_male"] + kpi_df["lit_m_female"]
+    chart_box(fig, f"The number of literate people grew from {tot.iloc[0]:.1f}M to {tot.iloc[-1]:.1f}M")
+
+with col8:
+    gk = kpi_df.melt(id_vars="Year", value_vars=["grad_k_male", "grad_k_female"], var_name="Sex", value_name="Thousands")
+    gk["Sex"] = gk["Sex"].map({"grad_k_male": "Male", "grad_k_female": "Female"})
+    fig = bar_chart(gk, x="Year", y="Thousands", color="Sex", barmode="group", color_discrete_map=SEX_COLORS, label="K")
+    fig.update_layout(xaxis_title="Census Year", yaxis_title="Graduates aged 25+ (thousands)", legend_title_text="")
+    gt = kpi_df["grad_k_male"] + kpi_df["grad_k_female"]
+    chart_box(fig, f"Graduates (Bachelor or higher, 25+) rose from {gt.iloc[0]:,.0f}K to {gt.iloc[-1]:,.0f}K")
+
+# ── Row 5: literate household heads + child literacy ──────────────────────────
+section_header(5, "Households and children", "Literate household heads; literacy of children aged 10–14")
+col9, col10 = st.columns(2)
+with col9:
+    hd = run_query(f"""
+        SELECT YEAR, GEOLEV1, {rate("LIT = 2", LIT10 + " AND RELATE = 1")} AS head_lit
+        FROM census WHERE YEAR IN (1973, 1998) {flt['and']} GROUP BY YEAR, GEOLEV1
+    """)
+    hd["Province"] = hd["GEOLEV1"].map(PROVINCE_LABELS)
+    hd["Year"] = hd["YEAR"].astype(str)
+    fig = bar_chart(hd, x="Province", y="head_lit", color="Year", barmode="group", color_discrete_map=YEAR_COLORS, label="pct0")
+    fig.update_layout(xaxis_title="", yaxis_title="Literate household heads (%)")
+    nat = hd.groupby("Year")["head_lit"].mean()
+    chart_box(fig, "Share of household heads who can read and write (1973 vs 1998; 1981 has no households)")
+
+with col10:
+    cl = run_query(f"""
+        SELECT YEAR, SEX, {rate("LIT = 2", "LIT IN (1, 2) AND AGE BETWEEN 10 AND 14")} AS child_lit
+        FROM census {flt['where']} GROUP BY YEAR, SEX
+    """)
+    cl["Sex"] = cl["SEX"].map(SEX_LABELS)
+    cl["Year"] = cl["YEAR"].astype(str)
+    fig = bar_chart(cl, x="Year", y="child_lit", color="Sex", barmode="group", color_discrete_map=SEX_COLORS, label="pct")
+    fig.update_layout(xaxis_title="Census Year", yaxis_title="Literate children aged 10–14 (%)", legend_title_text="")
+    g98 = cl[(cl["YEAR"] == cl["YEAR"].max()) & (cl["Sex"] == "Female")]["child_lit"]
+    chart_box(fig, f"Girls aged 10–14 reached {g98.iloc[0] if len(g98) else float('nan'):.0f}% literacy by {cl['YEAR'].max()}, still behind boys")
+
+st.caption("Literacy uses age 10+ in every year; attainment and graduates use adults 25+. 1981 did not separate '< Primary' from 'None', "
+           "so both are combined in every year.")
 caveat_banner(
-    "<b>Note:</b> Children below school age (not in universe) are excluded from literacy percentages. "
-    "In 1981, 'less than primary' is grouped under 'None'."
+    "<b>Note:</b> All figures are weighted by <code>PERWT</code>. "
+    "⚠️ Trend caution: compared with official census tables, the 1981 sample <b>understates</b> literacy (23.3% vs official 26.2%) and the 1973 sample <b>overstates</b> it (26.7% vs 21.7% in the 1972 census). Officially, literacy rose steadily 21.7% → 26.2% → 43.9%. The 1998 sample matches the official figure (43.8% vs 43.9%). See the <i>Then &amp; Now</i> page."
 )
