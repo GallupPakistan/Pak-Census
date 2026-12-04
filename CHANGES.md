@@ -80,3 +80,137 @@ Every page was run against the full data (22,988,414 rows) with different filter
 - **Font:** Inter. Also styled banners, notes, the CSV button and tables, plus a branded footer on every page.
 - **Mobile:** the banner stacks neatly on narrow screens.
 - New file: `ui/brand.py` (logo helper).
+
+
+# Round 6 — Official 2017 & 2023 census data in every theme
+
+PBS has not released 2017/2023 census microdata, so the official PBS district tables are used.
+
+**New data:** `data_official/pbs_2017_2023.parquet` (+ CSV) — about 80 indicators for 135 districts (2017) and 137 districts (2023), by urban/rural and sex. Built by `tools/build_official_tables.py`.
+- Sources: PBS district tables, converted from PDF by public open-data projects (2017: colincookman/pakistan_census; 2023: fahad-mirza/pakistan_census_2023_tables).
+- Fixes during the build:
+  - The 2017 housing tables 33, 35 and 37 were re-read from PBS's own PDFs because the converted CSVs were misaligned.
+  - A duplicate Tando Muhammad Khan block in the 2023 Sindh tables was removed.
+  - The Islamabad 2023 age-table column name was fixed.
+  - The 5–16 population was estimated for 15 districts missing from Table 13a.
+- Checked against PBS. All of these are reproduced:
+  - Population: 207.68m (2017) and 241.49m (2023).
+  - Literacy: 58.92% and 60.65%.
+  - Female literacy 2023: 52.84%.
+  - Urban share: 36.44% and 38.88%.
+  - Out-of-school children 2023: 25.37m (35.7%).
+  - Households with no toilet 2023: 12.9%.
+
+**New page — Census 2017 & 2023 (Districts)** (under Headlines), with 16 charts:
+- Population and growth by province.
+- Age pyramid and age shares.
+- Literacy by province and sex, and literacy change 2017→2023.
+- Out-of-school children by sex.
+- 2017 education levels.
+- Marital status, mother tongue, religious minorities and disability (with a comparability warning).
+- Housing change 2017→2023 and solar / no toilet / wood by province.
+- District rankings for any indicator (highest/lowest).
+- A district table with CSV download.
+- Page filters: province, total/urban/rural, and an option to include ex-FATA districts.
+
+**Every theme page now ends with "The long view, 1973 → 2023":** the weighted sample years (1973, 1981, 1998) joined with the official 2017 and 2023 values. Charts follow the sidebar province and area filters.
+- For a like-for-like comparison, the 2017/2023 values cover the same territory as the sample: Islamabad is counted in Punjab and ex-FATA districts are excluded.
+- Official points are drawn as diamonds on a gold band.
+- Topics by page:
+  - Overview: literacy, under-15 and urban share; population.
+  - Population: age shares and sex ratio.
+  - Geography: population and literacy by province.
+  - Urban–Rural: urban share, and urban vs rural literacy.
+  - Education: literacy by sex; never-schooled and out-of-school children.
+  - Marriage: never married by sex; widowed and divorced women.
+  - Household: household size.
+  - Housing: electricity, gas and wood; ownership, one-room homes and bathrooms.
+  - Labour: working by sex 1973→2017, and 2017 usual activity.
+
+**Other changes**
+- `utils/official.py`: filled the missing 2017 and 2023 figures (literacy by sex and area, under-15, fuels, tap water, province values). Corrected 2023 female literacy (52.84%, previously a rounded 54%) and the 2023 province literacy figures (exact values instead of rounded ones).
+- Executive Summary quotable-numbers table now shows 2017 female literacy and firewood use.
+- Methodology page: a new section on the official 2017/2023 tables, covering sources, fixes, checks and what is not comparable.
+- Charts built only from PBS figures no longer show the IPUMS source line.
+
+---
+
+
+
+---
+
+# Round 7 — 2017 & 2023 inside every chart
+
+The official 2017 and 2023 census figures now appear inside the existing charts wherever PBS publishes a comparable number, not only in the separate "long view" section.
+
+**New official indicators** (added to `tools/build_official_tables.py`):
+- Literacy by age group: 2017 for all age groups; 2023 for ages 10–14 and 15–24.
+- Attainment of adults 25+ and Matric+ adults 25+: 2017 only.
+- Marital status by 5-year age group: 2017 and 2023.
+- Relationship to the household head, and female household heads: 2017 and 2023.
+- Usual activity by age group: 2017 only.
+- Separate bathroom: 2017 and 2023.
+- New file `assets/district_division.json` maps PBS districts to the 12 IPUMS divisions. The mapping was built by a spatial join with the division map; new districts were placed under the district they were split from.
+
+**Charts updated, page by page:**
+- **Overview:** KPIs now run 1973 → 2023. Updated charts:
+  - Population bars and province lines.
+  - Growth periods, now including 1998–2017 and 2017–2023.
+  - Urban/rural population and literacy by sex.
+  - Age bands and marital status.
+  - Attainment (adds 2017) and sex ratio.
+- **Population & Age-Sex:**
+  - The pyramid now has a year selector covering 2017 and 2023.
+  - KPIs extended to 2023, including approximate mean age.
+  - Growth by age band adds 2017→23.
+  - Dependency, sex ratio by province and by age, mean age, child share, youth, women 15–49 and the child–woman ratio all include 2017/2023.
+- **Geography:** a new selector switches the division charts to 2017 or 2023. It covers the map, urban share, literacy, sex ratio, children, household size, electricity and growth. 2023 shows out-of-school children in place of Matric+. Population bars and the ranking table now include 2017 and 2023.
+- **Urban–Rural:**
+  - KPIs extended to 2023.
+  - Province urbanization lines run to 2023.
+  - Growth adds 2017–2023.
+  - Urban/rural literacy, urban share by age, sex ratio by area, urban population by province and household size by area all include the new years.
+- **Education:**
+  - KPIs extended to 2023.
+  - The province dumbbell now runs 1973 → 2023, with a 1998 marker.
+  - Updated charts:
+    - Female literacy heatmap.
+    - Literacy by age (adds 2017).
+    - Matric+ by province (adds 2017).
+    - Number of literate people.
+    - Graduates (adds 2017).
+    - Literacy of children aged 10–14.
+- **Marital Status:**
+  - KPIs extended to 2023.
+  - Married share by province, women 20–24 ever married, men 25–29 never married, divorce by sex and married women 15–49 all include the new years.
+- **Household & Family:** KPIs extended to 2023. Household size and number of households by province, female heads (overall and by province), relationship to the head and children per household all include the new years.
+- **Housing:**
+  - The amenity ranking compares 1998, 2017 and 2023.
+  - Urban–rural chart adds 2023 markers.
+  - The province heatmap shows 1998 and 2023 side by side.
+  - Fuel mix adds 2023, walls and roofs add 2017, and tenure adds 2017/2023.
+  - Rooms adds 2023, split by urban and rural.
+- **Labour:**
+  - KPIs show 1973 → 2017.
+  - Employment status by sex, participation by age, participation by province and unemployment by age add 2017.
+- **Cross-Year Comparison:**
+  - The scorecard now covers 1973 to 2023.
+  - Updated charts:
+    - Index chart.
+    - Population added by period and growth by period, now including 1998–2017 and 2017–2023.
+    - Density.
+    - Gender gap.
+    - Changes in province share.
+    - Never-married change.
+    - Population added by age band.
+    - Matric+ adults added.
+    - Urban/rural population added.
+- **Province Scorecard:** a new selector switches the scorecard to 2023, using official data for provinces and divisions.
+
+**Not available from PBS**, so these stay on the sample years:
+- Hours worked, occupation, industry and class of worker.
+- Crowding (persons per room) and the count of core services.
+- Elderly or absent household members.
+- 2023 attainment levels and the 2023 employment table.
+
+---

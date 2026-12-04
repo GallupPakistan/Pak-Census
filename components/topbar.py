@@ -37,15 +37,21 @@ def render_topbar(
     subtitle: str = "Harmonized Population & Housing Microdata across 1973, 1981 & 1998",
     eyebrow: str = "GALLUP PAKISTAN • CENSUS MICRODATA ANALYSIS (IPUMS-INTERNATIONAL)",
     compact: bool = True,
+    chips: list[str] | None = None,
+    foot: str | None = None,
 ) -> None:
     """Top banner. compact=True (default) gives a slim header for inner pages; False gives the full hero."""
     from ui.brand import logo_img
     logo = logo_img(cls="topbar-logo")
-    foot = ("* 1973 = Housing, Economic &amp; Demographic Survey sample from the 1972 census round. "
-            "Sample excludes FATA, Gilgit-Baltistan and AJK; Islamabad is included in Punjab.")
-    if compact:
+    foot = foot or ("* 1973 = Housing, Economic &amp; Demographic Survey sample from the 1972 census round. "
+            "Sample excludes FATA, Gilgit-Baltistan and AJK; Islamabad is included in Punjab. "
+            "2017 &amp; 2023 = official PBS census tables for the same territory.")
+    if compact and chips:
+        body = '<div class="topbar-meta">' + "".join(f'<div class="topbar-chip">{c}</div>' for c in chips) + "</div>"
+    elif compact:
         body = f"""
-        <div class="topbar-chip">Census years 1973* · 1981 · 1998</div>
+        <div class="topbar-chip">Sample 1973* · 1981 · 1998</div>
+        <div class="topbar-chip">Official 2017 · 2023</div>
         <div class="topbar-chip">22,988,414 sample records</div>
         <div class="topbar-chip">1998 weighted pop ~131.0M</div>
         <div class="topbar-chip">4 provinces · 12 divisions</div>"""
@@ -53,7 +59,7 @@ def render_topbar(
     else:
         body = """
         <div class="topbar-pills">
-            <div class="topbar-pill"><div class="topbar-pill-label">CENSUS YEARS</div><div class="topbar-pill-value">1973* · 1981 · 1998</div></div>
+            <div class="topbar-pill"><div class="topbar-pill-label">CENSUS YEARS</div><div class="topbar-pill-value">1973* · 1981 · 1998 · 2017 · 2023</div></div>
             <div class="topbar-pill"><div class="topbar-pill-label">SAMPLE RECORDS</div><div class="topbar-pill-value">22,988,414</div></div>
             <div class="topbar-pill"><div class="topbar-pill-label">1998 WEIGHTED POP</div><div class="topbar-pill-value">~131.0 Million</div></div>
             <div class="topbar-pill"><div class="topbar-pill-label">OFFICIAL 2023 POP</div><div class="topbar-pill-value">241.5 Million</div></div>

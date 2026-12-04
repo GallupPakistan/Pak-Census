@@ -262,6 +262,24 @@ st.markdown("""
 | Labour force participation | In labour force ÷ population | Age 15+, 1973 only |
 | Development score | Average of 8 indicators (0–100), see Province Scorecard | 1998 |
 | Province | IPUMS harmonized province; Islamabad is included in Punjab | 4 provinces |
+| 2017 & 2023 (official) | Sum of district counts ÷ sum of district bases from PBS district tables | 4 provinces + Islamabad; FATA in KP |
+| Long-view charts (1973→2023) | Sample years weighted; 2017/2023 restricted to the sample's territory (Islamabad in Punjab, ex-FATA excluded) | Same territory in every year |
+""")
+
+# ── Official 2017 & 2023 census tables ───────────────────────────────────────
+st.subheader("Official 2017 & 2023 census tables")
+st.markdown("""
+PBS has not released microdata for the 2017 (6th) or 2023 (7th) census, so these years come from PBS's **published district tables**
+(137 districts in 2023, 135 in 2017). The tables were converted from PBS PDFs by public open-data projects
+([2017](https://github.com/colincookman/pakistan_census), [2023](https://github.com/fahad-mirza/pakistan_census_2023_tables));
+the 2017 housing tables (33, 35, 37) were re-read directly from the PBS PDFs because the converted versions were misaligned.
+A duplicate Tando Muhammad Khan block in the 2023 Sindh tables was removed, and the 5–16 population for 15 districts missing from
+2023 Table 13a was estimated from 5-year age groups (within ~1% where both exist).
+
+**Checks against PBS headline figures:** population 207.68m (2017) and 241.49m (2023); literacy 58.92% and 60.65%;
+female literacy 2023 52.84%; urban share 36.44% and 38.88%; out-of-school children 2023 25.37m (35.7%); households without a toilet 2023 12.9%
+— all reproduced. Not comparable across 2017→2023: disability (new question set in 2023), drinking water inside/outside the home,
+and lighting (solar listed separately only in 2023). The 2023 employment table is not yet included.
 """)
 
 # ── Citation & disclaimer ────────────────────────────────────────────────────
@@ -272,8 +290,9 @@ st.markdown(f"""
 **Original data producer.** Population Census Organization / Pakistan Bureau of Statistics, Government of Pakistan
 (1972 census round — Housing, Economic & Demographic Survey sample; 1981 and 1998 Population & Housing Censuses).
 
-**Official figures.** 1972–2023 benchmark and "Then & Now" figures are taken from published Pakistan Bureau of Statistics tables and
-press releases; each chart lists its source link.
+**Official figures.** 1972–2023 benchmark, "Then & Now" and "Census 2017 & 2023" figures are taken from published Pakistan Bureau of
+Statistics tables and press releases (Pakistan Bureau of Statistics, 6th Population & Housing Census 2017 and 7th Population & Housing
+Census 2023, district tables); each chart lists its source.
 
 **Disclaimer (draft — edit as needed).** This dashboard presents Gallup Pakistan's analysis of harmonized census microdata samples
 distributed by IPUMS-International. Estimates are weighted sample estimates and may differ from official census totals. The 1998 sample

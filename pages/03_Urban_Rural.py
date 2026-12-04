@@ -10,7 +10,9 @@ from utils.filters import get_filter_clauses
 from utils.labels import PROVINCE_LABELS, URBAN_LABELS, MARST_LABELS
 from utils.sql import rate, LIT10, MAR15, ADULT25, MATRIC_PLUS
 from ui.theme import PROV_COLORS, URBAN_COLORS, MARST_COLORS
-from charts.common import bar_chart, heatmap_chart, stacked_share_bar, chart_box, W_HOUSEHOLD
+from charts.common import bar_chart, heatmap_chart, stacked_share_bar, chart_box, W_HOUSEHOLD, W_PERSON
+from utils import pbs
+WP = W_PERSON + pbs.PLUS
 
 render_topbar(
     title="Urban–Rural Dynamics",
@@ -36,17 +38,21 @@ if kpi_df.empty:
 y73 = kpi_df.iloc[0]
 y98 = kpi_df.iloc[-1]
 y81 = kpi_df[kpi_df["YEAR"] == 1981].iloc[0] if 1981 in kpi_df["YEAR"].values else y98
+oflt = {**flt, "urban": "All"}  # this page ignores the Area filter
+_ou = pbs.off_count("pop", oflt, by="Area").pivot(index="Year", columns="Area", values="value")
+_ou["urban_pct"] = 100 * _ou["Urban"] / (_ou["Urban"] + _ou["Rural"])
+o23 = _ou.loc["2023"] if "2023" in _ou.index else None
 c1, c2, c3, c4, c5 = st.columns(5)
 with c1:
-    kpi_card("Urban Share (73→98)", f"{y73['urban_pct']:.1f}% → {y98['urban_pct']:.1f}%", f"1981: {y81['urban_pct']:.1f}%")
+    kpi_card("Urban Share (73→2023)", f"{y73['urban_pct']:.1f}% → {o23['urban_pct']:.1f}%", f"1998: {y98['urban_pct']:.1f}%")
 with c2:
-    kpi_card("Urban Pop (73→98)", f"{y73['urban_m']:.1f}M → {y98['urban_m']:.1f}M", f"1981: {y81['urban_m']:.1f}M")
+    kpi_card("Urban Pop (73→2023)", f"{y73['urban_m']:.1f}M → {o23['Urban']:.1f}M", f"1998: {y98['urban_m']:.1f}M")
 with c3:
-    kpi_card("Rural Pop (73→98)", f"{y73['rural_m']:.1f}M → {y98['rural_m']:.1f}M", f"1981: {y81['rural_m']:.1f}M")
+    kpi_card("Rural Pop (73→2023)", f"{y73['rural_m']:.1f}M → {o23['Rural']:.1f}M", f"1998: {y98['rural_m']:.1f}M")
 with c4:
-    kpi_card("1998 Rural Share", f"{100 - y98['urban_pct']:.1f}%", f"{y98['rural_m']:.1f}M people")
+    kpi_card("2023 Rural Share", f"{100 - o23['urban_pct']:.1f}%", f"{o23['Rural']:.1f}M people (official)")
 with c5:
-    kpi_card("Urban Growth (73→98)", f"+{100*(y98['urban_m']-y73['urban_m'])/max(y73['urban_m'], 0.1):.0f}%", "Weighted population")
+    kpi_card("Urban Growth (73→2023)", f"+{100*(o23['Urban']-y73['urban_m'])/max(y73['urban_m'], 0.1):.0f}%", "1973 sample vs 2023 official")
 
 st.markdown("<br>", unsafe_allow_html=True)
 
@@ -61,17 +67,23 @@ with col1:
         FROM census {flt['where']} GROUP BY GEOLEV1
     """)
     slope["Province"] = slope["GEOLEV1"].map(PROVINCE_LABELS)
+    _op = pbs.off_count("pop", oflt, by="Province", area="Urban").set_index(["Year", "Province"])["value"] / \
+        pbs.off_count("pop", oflt, by="Province", area="Total").set_index(["Year", "Province"])["value"] * 100
+    for _y in ("2017", "2023"):
+        slope[f"u{_y[2:]}"] = slope["Province"].map(_op.xs(_y, level=0)) if _y in _op.index.get_level_values(0) else float("nan")
     fig = go.Figure()
     for _, r in slope.iterrows():
+        ys = [r["u73"], r["u98"], r.get("u17"), r.get("u23")]
         fig.add_trace(go.Scatter(
-            x=["1973", "1998"], y=[r["u73"], r["u98"]], mode="lines+markers+text", name=r["Province"],
-            text=[f"{r['u73']:.1f}%", f"{r['u98']:.1f}%"], textposition=["middle left", "middle right"],
-            line=dict(color=PROV_COLORS.get(r["Province"], "#64748B"), width=3), marker=dict(size=9),
+            x=["1973", "1998", "2017", "2023"], y=ys, mode="lines+markers+text", name=r["Province"],
+            text=[f"{v:.1f}%" if pd.notna(v) else "" for v in ys], textposition=["middle left", "top center", "top center", "middle right"],
+            line=dict(color=PROV_COLORS.get(r["Province"], "#64748B"), width=3),
+            marker=dict(size=9, symbol=["circle", "circle", "diamond", "diamond"]),
         ))
     fig.update_layout(xaxis_title="Census Year", xaxis_type="category", yaxis_title="Urban share (%)", height=380)
-    slope["gain"] = slope["u98"] - slope["u73"]
+    slope["gain"] = slope["u23"].fillna(slope["u98"]) - slope["u73"]
     g = slope.sort_values("gain").iloc[-1]
-    chart_box(fig, f"{g['Province']} urbanized fastest (+{g['gain']:.1f} points, 1973 → 1998)")
+    chart_box(fig, f"{g['Province']} urbanized most (+{g['gain']:.1f} points, 1973 → 2023)", note=WP)
 
 with col2:
     yrs = kpi_df.set_index("YEAR")
@@ -81,6 +93,10 @@ with col2:
             for area, col in [("Urban", "urban_m"), ("Rural", "rural_m")]:
                 rows.append({"Period": f"{a}–{b}", "Area": area,
                              "Growth (% per year)": 100.0 * ((yrs.loc[b, col] / yrs.loc[a, col]) ** (1 / (b - a)) - 1)})
+    if {"2017", "2023"} <= set(_ou.index):
+        for area in ("Urban", "Rural"):
+            rows.append({"Period": "2017–2023", "Area": area,
+                         "Growth (% per year)": 100.0 * ((_ou.loc["2023", area] / _ou.loc["2017", area]) ** (1 / 6) - 1)})
     gr = pd.DataFrame(rows)
     if not gr.empty:
         fig = bar_chart(gr, x="Period", y="Growth (% per year)", color="Area", barmode="group",
@@ -89,7 +105,8 @@ with col2:
         pv = gr.pivot(index="Period", columns="Area", values="Growth (% per year)")
         allfaster = bool((pv["Urban"] > pv["Rural"]).all()) if {"Urban", "Rural"} <= set(pv.columns) else False
         t = "Cities grew faster than villages in every intercensal period" if allfaster else "Urban vs rural population growth by period"
-        chart_box(fig, t)
+        chart_box(fig, t, note=WP)
+        st.caption("ℹ️ 2017–2023 uses official PBS counts for the same districts; urban boundaries are those of each census.")
 
 # ── Row 2: literacy urban vs rural over time + urban share by age ─────────────
 section_header(2, "Literacy and age", "The urban–rural literacy gap; which ages live in cities")
@@ -100,6 +117,9 @@ with col3:
         FROM census {flt['where']} GROUP BY YEAR, URBAN ORDER BY YEAR, URBAN
     """)
     lit["Year"] = lit["YEAR"].astype(str)
+    _ol = pbs.off_rate("lit10", oflt, by="Area").rename(columns={"value": "lit_rate"})
+    _ol["URBAN"] = _ol["Area"].map({"Urban": 2, "Rural": 1})
+    lit = pd.concat([lit, _ol], ignore_index=True).sort_values(["URBAN", "Year"])
     u = lit[lit["URBAN"] == 2]
     r = lit[lit["URBAN"] == 1]
     fig = go.Figure()
@@ -112,7 +132,7 @@ with col3:
                              line=dict(color=URBAN_COLORS["Rural"], width=3)))
     fig.update_layout(xaxis_title="Census Year", xaxis_type="category", yaxis_title="Literacy rate, age 10+ (%)", height=380)
     gap = (u["lit_rate"].values - r["lit_rate"].values) if len(u) == len(r) else [float("nan")]
-    chart_box(fig, f"Urban–rural literacy gap stayed around {gap[-1]:.0f} points (shaded)")
+    chart_box(fig, f"Urban–rural literacy gap: {gap[0]:.0f} points in 1973, still {gap[-1]:.0f} points in {u['Year'].iloc[-1]} (shaded)", note=WP)
 
 with col4:
     hm = run_query(f"""
@@ -123,10 +143,16 @@ with col4:
         FROM census WHERE AGE < 999 {flt['and']} GROUP BY YEAR, age_group
     """)
     hm["Year"] = hm["YEAR"].astype(str)
+    _hmap = {**{k: "0–14" for k in ("00-04", "05-09", "10-14")}, "15-19": "15–24", "20-24": "15–24",
+             **{k: "25–44" for k in ("25-29", "30-34", "35-39", "40-44")},
+             **{k: "45–64" for k in ("45-49", "50-54", "55-59", "60-64")}, **{k: "65+" for k in ("65-69", "70-74", "75+")}}
+    _uu = pbs.off_composition("age5:", oflt, area="Urban", mapping=_hmap).set_index(["Year", "cat"])["value"]
+    _rr = pbs.off_composition("age5:", oflt, area="Rural", mapping=_hmap).set_index(["Year", "cat"])["value"]
+    hm = pd.concat([hm, (100 * _uu / (_uu + _rr)).rename("urban_pct").reset_index().rename(columns={"cat": "age_group"})], ignore_index=True)
     fig = heatmap_chart(hm, x="Year", y="age_group", z="urban_pct", text_fmt=".0f")
     fig.update_layout(xaxis_title="Census Year", yaxis_title="Age group", coloraxis_colorbar_title="Urban %")
-    pk = hm[hm["YEAR"] == hm["YEAR"].max()].sort_values("urban_pct").iloc[-1]
-    chart_box(fig, f"Young adults ({pk['age_group']}) were the most urban age group ({pk['urban_pct']:.0f}% in {pk['Year']})")
+    pk = hm[hm["Year"] == hm["Year"].max()].sort_values("urban_pct").iloc[-1]
+    chart_box(fig, f"Adults aged {pk['age_group']} are the most urban age group ({pk['urban_pct']:.0f}% in {pk['Year']})", note=WP)
 
 # ── Row 3: sex ratio + female literacy by province ────────────────────────────
 section_header(3, "Men, women and young people", "Male surplus in cities; youth literacy by area and sex")
@@ -139,16 +165,19 @@ with col5:
     """)
     sr["Area"] = sr["URBAN"].map(URBAN_LABELS)
     sr["Year"] = sr["YEAR"].astype(str)
+    _m = pbs.off_count("pop", oflt, by="Area", sex="Male").set_index(["Year", "Area"])["value"]
+    _f = pbs.off_count("pop", oflt, by="Area", sex="Female").set_index(["Year", "Area"])["value"]
+    sr = pd.concat([sr, (100 * _m / _f).rename("sex_ratio").reset_index()], ignore_index=True)
     fig = bar_chart(sr, x="Year", y="sex_ratio", color="Area", barmode="group", color_discrete_map=URBAN_COLORS, label="int")
     fig.add_hline(y=100, line_dash="dot", line_color="#94A3B8")
     fig.update_layout(xaxis_title="Census Year", yaxis_title="Males per 100 females", legend_title_text="")
     pv = sr.pivot(index="Year", columns="Area", values="sex_ratio")
     if {"Urban", "Rural"} <= set(pv.columns):
         last = pv.iloc[-1]
-        t = f"Cities had a larger male surplus than villages ({last['Urban']:.0f} vs {last['Rural']:.0f} in {pv.index[-1]}), reflecting male migration to cities"
+        t = f"Cities have a larger male surplus than villages ({last['Urban']:.0f} vs {last['Rural']:.0f} in {pv.index[-1]}), reflecting male migration to cities"
     else:
         t = "Sex ratio by area"
-    chart_box(fig, t)
+    chart_box(fig, t, note=WP)
 
 with col6:
     yl = run_query(f"""
@@ -179,6 +208,7 @@ with col7:
     fig.update_layout(xaxis_title="Census Year", yaxis_title="Adults 25+ with Matric or higher (%)", legend_title_text="")
     last = mt[mt["YEAR"] == mt["YEAR"].max()].set_index("Area")["matric_pct"]
     chart_box(fig, f"Urban adults were ~{last.get('Urban', 0) / max(last.get('Rural', 1), 0.1):.0f}× as likely to have Matric+ as rural adults")
+    st.caption("ℹ️ PBS does not publish Matric+ for adults 25+ in 2017/2023 in a comparable form, so this chart stays on the sample years.")
 
 with col8:
     mar = run_query(f"""
@@ -202,10 +232,11 @@ with col9:
     """)
     up["Province"] = up["GEOLEV1"].map(PROVINCE_LABELS)
     up["Year"] = up["YEAR"].astype(str)
+    up = pd.concat([up, pbs.off_count("pop", oflt, by="Province", area="Urban").rename(columns={"value": "urban_m"})], ignore_index=True)
     fig = bar_chart(up, x="Year", y="urban_m", color="Province", barmode="stack", color_discrete_map=PROV_COLORS, label="M")
     fig.update_layout(xaxis_title="Census Year", yaxis_title="Urban population (Millions)", legend_title_text="")
-    tops = up[up["YEAR"] == up["YEAR"].max()].sort_values("urban_m").iloc[-1]
-    chart_box(fig, f"{tops['Province']} held the largest urban population ({tops['urban_m']:.1f}M in {tops['Year']})")
+    tops = up[up["Year"] == up["Year"].max()].sort_values("urban_m").iloc[-1]
+    chart_box(fig, f"{tops['Province']} holds the largest urban population ({tops['urban_m']:.1f}M in {tops['Year']})", note=WP)
 
 with col10:
     hs = run_query(f"""
@@ -215,17 +246,40 @@ with col10:
     """)
     hs["Area"] = hs["URBAN"].map(URBAN_LABELS)
     hs["Year"] = hs["YEAR"].astype(str)
+    _p = pbs.off_count("pop", oflt, by="Area", scale=1).set_index(["Year", "Area"])["value"]
+    _h = pbs.off_count("households", oflt, by="Area", scale=1).set_index(["Year", "Area"])["value"]
+    hs = pd.concat([hs, (_p / _h).rename("hh_size").reset_index()], ignore_index=True)
     fig = bar_chart(hs, x="Year", y="hh_size", color="Area", barmode="group", color_discrete_map=URBAN_COLORS, label="num")
     fig.update_layout(xaxis_title="Census Year (1981 has no household data)", yaxis_title="Persons per household", legend_title_text="")
     pv = hs.pivot(index="Year", columns="Area", values="hh_size")
     if {"Urban", "Rural"} <= set(pv.columns) and len(pv) >= 1:
-        t = f"Households grew in both areas; urban homes averaged {pv['Urban'].iloc[-1]:.1f} people vs {pv['Rural'].iloc[-1]:.1f} rural in {pv.index[-1]}"
+        t = f"Urban homes averaged {pv['Urban'].iloc[-1]:.1f} people vs {pv['Rural'].iloc[-1]:.1f} rural in {pv.index[-1]}"
     else:
         t = "Mean household size by area"
-    chart_box(fig, t, note=W_HOUSEHOLD)
+    chart_box(fig, t, note=W_HOUSEHOLD + pbs.PLUS)
 
 warning_banner(
     "<b>1973 Urban Oversample Note:</b> In 1973, urban areas were oversampled (~50% of raw sample rows). "
     "All figures above are weighted (PERWT / HHWT), giving the true urban share of <b>27.6%</b> in 1973. "
     "This page ignores the sidebar 'Area' filter because it compares urban and rural directly."
 )
+
+
+# ── The long view: IPUMS 1973–1998 + official PBS 2017 & 2023 ────────────────
+from components.longview import long_view, first_last
+from utils import pbs as _pbs
+from utils.sql import rate as _rate, LIT10 as _LIT10, HHROW as _HHROW
+
+section_header(6, "Cities and villages 1973 → 2023", "Sample estimates joined with the official 2017 and 2023 census tables")
+
+_flt_all = get_filter_clauses(use_year=False, use_urban=False)
+_c1, _c2 = st.columns(2)
+with _c1:
+    long_view([
+        {"name": "Urban share", "sql": _rate("URBAN = 2", "1 = 1"), "pbs": _pbs.urban_share},
+    ], _flt_all, lambda d: (f"Urban share: " + "{:.1f}%".format(first_last(d, "Urban share")[0]) + " in " + first_last(d, "Urban share")[2] + " → " + "{:.1f}%".format(first_last(d, "Urban share")[1]) + " in " + first_last(d, "Urban share")[3]) if first_last(d, "Urban share")[0] is not None else "Urban share", caveat="Urban = PBS urban areas (municipal limits) in every census; city growth outside old limits is counted as rural.")
+with _c2:
+    long_view([
+        {"name": "Urban literacy", "sql": _rate("LIT = 2", _LIT10 + " AND URBAN = 2"), "pbs": "lit10", "area": "Urban"},
+        {"name": "Rural literacy", "sql": _rate("LIT = 2", _LIT10 + " AND URBAN = 1"), "pbs": "lit10", "area": "Rural"},
+    ], _flt_all, lambda d: (f"Rural literacy (10+): " + "{:.1f}%".format(first_last(d, "Rural literacy")[0]) + " in " + first_last(d, "Rural literacy")[2] + " → " + "{:.1f}%".format(first_last(d, "Rural literacy")[1]) + " in " + first_last(d, "Rural literacy")[3]) if first_last(d, "Rural literacy")[0] is not None else "Rural literacy (10+)", colors={"Urban literacy": "#0B5D3B", "Rural literacy": "#8A94A6"})

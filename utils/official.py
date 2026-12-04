@@ -1,5 +1,8 @@
 """Official census figures published by the Pakistan Bureau of Statistics (PBS).
 
+2017 and 2023 values not in the original sources are recomputed from PBS district tables (see utils/pbs.py,
+tools/build_official_tables.py); they reproduce PBS's published totals (population, literacy) exactly.
+
 Used for (1) benchmarking the IPUMS sample estimates and (2) the "Then & Now" view (2017, 2023).
 Every figure carries a source key; see SOURCES. Coverage notes:
 - 1972/1981/1998 national totals include FATA; this dashboard's IPUMS sample excludes FATA, GB and AJK.
@@ -41,10 +44,10 @@ NATIONAL = {
                sex_ratio=None, hh_size=None, under15=None, elec=None, gas_cook=None, wood_cook=None, piped_water=None),
     1998: dict(pop_m=132.35, growth=2.69, urban=32.50, lit=43.92, lit_m=54.81, lit_f=32.02, lit_urban=None, lit_rural=None,
                sex_ratio=108.5, hh_size=6.8, under15=43.40, elec=70.46, gas_cook=20.19, wood_cook=68.83, piped_water=32.26),
-    2017: dict(pop_m=207.68, growth=2.40, urban=36.44, lit=58.92, lit_m=None, lit_f=None, lit_urban=None, lit_rural=None,
-               sex_ratio=None, hh_size=6.39, under15=None, elec=87.87, gas_cook=None, wood_cook=None, piped_water=None),
-    2023: dict(pop_m=241.49, growth=2.55, urban=38.88, lit=60.65, lit_m=68.0, lit_f=54.0, lit_urban=None, lit_rural=None,
-               sex_ratio=106.12, hh_size=6.3, under15=40.4, elec=84.03, gas_cook=42.03, wood_cook=52.72, piped_water=None),
+    2017: dict(pop_m=207.68, growth=2.40, urban=36.44, lit=58.92, lit_m=67.79, lit_f=49.69, lit_urban=73.23, lit_rural=50.05,
+               sex_ratio=None, hh_size=6.39, under15=40.31, elec=88.89, gas_cook=38.77, wood_cook=58.49, piped_water=36.44),
+    2023: dict(pop_m=241.49, growth=2.55, urban=38.88, lit=60.65, lit_m=68.00, lit_f=52.84, lit_urban=74.09, lit_rural=51.56,
+               sex_ratio=106.12, hh_size=6.3, under15=40.64, elec=84.03, gas_cook=42.03, wood_cook=52.72, piped_water=32.30),
 }
 NATIONAL_SOURCES = {1972: "pbs72lit", 1981: "pbs81lit", 1998: "pbs98", 2017: "dawn17", 2023: "pbs23t1"}
 
@@ -58,18 +61,18 @@ PROVINCES = {
         "Islamabad": dict(pop_m=0.81, urban=65.70, lit=72.88, lit_f=62.39, lit_m=80.64, sex_ratio=117.0, growth=5.19, under15=37.90),
     },
     2017: {
-        "Punjab": dict(pop_m=109.99, urban=36.86, lit=64.01),
-        "Sindh": dict(pop_m=47.85, urban=51.88, lit=54.57),
-        "KP (NWFP)": dict(pop_m=35.50, urban=None, lit=54.02),   # population incl. merged FATA; literacy excl. FATA (36.08%)
-        "Balochistan": dict(pop_m=12.34, urban=27.62, lit=43.58),
-        "Islamabad": dict(pop_m=2.00, urban=None, lit=81.49),
+        "Punjab": dict(pop_m=109.99, urban=36.86, lit=64.01, lit_m=71.17, lit_f=56.67, under15=38.00),
+        "Sindh": dict(pop_m=47.85, urban=51.89, lit=54.57, lit_m=62.52, lit_f=45.95, under15=40.76),
+        "KP (NWFP)": dict(pop_m=35.50, urban=16.55, lit=51.67, lit_m=67.49, lit_f=35.73, under15=44.30),  # incl. FATA (merged)
+        "Balochistan": dict(pop_m=12.34, urban=27.62, lit=43.58, lit_m=54.15, lit_f=31.89, under15=48.69),
+        "Islamabad": dict(pop_m=2.00, urban=50.37, lit=81.49, lit_m=86.55, lit_f=75.83, under15=33.87),
     },
     2023: {
-        "Punjab": dict(pop_m=127.69, urban=40.71, lit=66.0, lit_m=72.0, lit_f=60.0, sex_ratio=105.18, hh_size=6.4, growth=2.53),
-        "Sindh": dict(pop_m=55.70, urban=53.97, lit=58.0, lit_m=64.0, lit_f=50.0, sex_ratio=108.76, hh_size=5.6, growth=2.57),
-        "KP (NWFP)": dict(pop_m=40.86, urban=15.01, lit=51.0, lit_m=65.0, lit_f=37.0, sex_ratio=104.18, hh_size=6.9, growth=2.38),
-        "Balochistan": dict(pop_m=14.89, urban=30.96, lit=42.0, lit_m=51.0, lit_f=33.0, sex_ratio=109.02, hh_size=6.4, growth=3.20),
-        "Islamabad": dict(pop_m=2.36, urban=46.91, lit=None, sex_ratio=111.81, hh_size=5.7, growth=2.80),
+        "Punjab": dict(pop_m=127.69, urban=40.71, lit=66.25, lit_m=71.98, lit_f=60.19, sex_ratio=105.18, hh_size=6.4, growth=2.53, under15=38.21),
+        "Sindh": dict(pop_m=55.70, urban=53.97, lit=57.54, lit_m=64.23, lit_f=50.21, sex_ratio=108.76, hh_size=5.6, growth=2.57, under15=41.78),
+        "KP (NWFP)": dict(pop_m=40.86, urban=15.01, lit=51.09, lit_m=64.57, lit_f=37.15, sex_ratio=104.18, hh_size=6.9, growth=2.38, under15=43.45),
+        "Balochistan": dict(pop_m=14.89, urban=30.96, lit=42.01, lit_m=50.50, lit_f=32.80, sex_ratio=109.02, hh_size=6.4, growth=3.20, under15=49.66),
+        "Islamabad": dict(pop_m=2.36, urban=46.91, lit=83.97, sex_ratio=111.81, hh_size=5.7, growth=2.80),
     },
 }
 PROVINCE_SOURCES = {1998: "pbs98", 2017: "br17", 2023: "pbs23t1"}

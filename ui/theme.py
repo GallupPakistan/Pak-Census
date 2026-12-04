@@ -26,6 +26,18 @@ YEAR_COLORS = {
     "1973": "#B8C2CC",
     "1981": "#5FA8D3",
     "1998": "#0B5D3B",
+    "2017": "#E0A526",   # official PBS tables (gold family = official figures)
+    "2023": "#B45309",
+}
+
+# PBS (2017/2023) province names; same hues as PROV_COLORS, Islamabad shown separately.
+PBS_PROV_COLORS = {
+    "Punjab": "#0B5D3B",
+    "Sindh": "#1F8FC5",
+    "Khyber Pakhtunkhwa": "#F2A03D",
+    "KP": "#F2A03D",
+    "Balochistan": "#8A94A6",
+    "Islamabad": "#7C3AED",
 }
 
 SEX_COLORS = {

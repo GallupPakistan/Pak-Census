@@ -78,7 +78,7 @@ def chart_box(fig: go.Figure, title: str, note: str = W_PERSON) -> None:
         st.plotly_chart(fig, use_container_width=True, theme=None)
         c1, c2 = st.columns([4, 1])
         with c1:
-            src = "" if note == OFFICIAL else f"{SOURCE} · "
+            src = "" if (note == OFFICIAL or note.startswith("Official PBS")) else f"{SOURCE} · "
             st.caption(f"⚖️ {src}{note}")
         with c2:
             try:

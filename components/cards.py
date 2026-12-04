@@ -64,7 +64,7 @@ def year_filter_note(mode: str, detail: str = "") -> None:
     if mode == "snapshot":
         yr = "1998 (latest)" if sel == "All Years" else sel
         text = (f"📅 <b>Year filter:</b> single-year charts (year shown in the title{', e.g. ' + detail if detail else ''}) "
-                f"show <b>{yr}</b>. Trend charts always show all three censuses (1973, 1981, 1998).")
+                f"show <b>{yr}</b>. Trend charts show every census: 1973, 1981, 1998 (sample) and 2017, 2023 (official PBS tables).")
     elif mode == "fixed":
         text = f"📅 <b>Year filter not used on this page:</b> {detail}"
     elif mode == "ignored":

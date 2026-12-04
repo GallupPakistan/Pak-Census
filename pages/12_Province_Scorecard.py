@@ -11,12 +11,16 @@ from utils.sql import rate, LIT10, ADULT25, MATRIC_PLUS, MAR15, HHROW
 from utils.official import NATIONAL, PROVINCES, source_line
 from ui.theme import PROV_COLORS
 from charts.common import bar_chart, division_map, chart_box, W_HOUSEHOLD, OFFICIAL
+from utils import pbs
 
 render_topbar(
     title="Province & Division Scorecard",
     subtitle="Ranks, a simple development score, gender parity and regional gaps — 1998 census sample, with official 2023 context",
 )
-year_filter_note("none", "the scorecard always compares all provinces and divisions in 1998 (the only census with housing data), plus official 2023 figures.")
+year_filter_note("none", "choose the scorecard year below: 1998 (census sample) or 2023 (official PBS district tables grouped into the same provinces and divisions).")
+YR_PICK = st.radio("Scorecard year", ["1998 (census sample)", "2023 (official PBS)"], horizontal=True, key="score_year")
+YR = YR_PICK[:4]
+OFFICIAL_MODE = YR == "2023"
 
 EDU_OK = ADULT25 + " AND EDUCPK > 0 AND EDUCPK < 999"
 HHW = "HHWT"
@@ -42,6 +46,47 @@ nat = run_query(f"SELECT {SEL} FROM census WHERE YEAR = 1998").iloc[0]
 div = run_query(f"SELECT GEOLEV1, GEOLEV2, {SEL} FROM census WHERE YEAR = 1998 GROUP BY GEOLEV1, GEOLEV2")
 div["Province"] = div["GEOLEV1"].map(PROVINCE_LABELS)
 div["Division"] = div["GEOLEV2"].map(DIVISION_LABELS)
+
+# Official 2023 equivalents (same territory as the sample: Islamabad in Punjab, ex-FATA excluded)
+OFF_IND = {
+    "Literacy 10+": ("lit10", "All", 2023), "Female literacy 10+": ("lit10", "Female", 2023),
+    "Matric+ adults 25+": ("matric_plus25", "All", 2017), "Electricity (HH)": ("light_elec", "All", 2023),
+    "Piped water inside (HH)": ("water_tap", "All", 2023), "Gas for cooking (HH)": ("fuel_gas", "All", 2023),
+    "Own bathroom (HH)": ("bath_sep", "All", 2023), "Women 20–24 not yet married": ("marage:20-24:never", "Female", 2023),
+    "Children 0–14": ("age_u15", "All", 2023),
+}
+
+
+def _off_table(by):
+    out = None
+    for name, (ind, sx, y) in OFF_IND.items():
+        r = pbs.off_rate(ind, None, by=by, sex=sx, years=(y,))
+        r = r[[by, "value"]].rename(columns={"value": name}) if by else pd.DataFrame({name: r["value"].values})
+        out = r if out is None else (out.merge(r, on=by, how="outer") if by else pd.concat([out, r], axis=1))
+    u = pbs.off_count("pop", None, by=by, area="Urban", years=(2023,), scale=1)
+    t = pbs.off_count("pop", None, by=by, area="Total", years=(2023,), scale=1)
+    if by:
+        ut = u.merge(t, on=["Year", by], suffixes=("_u", "_t"))
+        ut["Urban share"] = 100 * ut["value_u"] / ut["value_t"]
+        out = out.merge(ut[[by, "Urban share"]], on=by, how="left")
+    else:
+        out["Urban share"] = 100 * u["value"].sum() / t["value"].sum()
+    return out
+
+
+if OFFICIAL_MODE:
+    _p = _off_table("Province")
+    prov = _p.assign(GEOLEV1=_p["Province"].map({v: k for k, v in PROVINCE_LABELS.items()}))
+    nat = _off_table(None).iloc[0]
+    _d = _off_table("GEOLEV2").dropna(subset=["GEOLEV2"])
+    _d["GEOLEV2"] = _d["GEOLEV2"].astype(int)
+    _d["GEOLEV1"] = _d["GEOLEV2"] // 1000
+    _d["Province"] = _d["GEOLEV1"].map(PROVINCE_LABELS)
+    _d["Division"] = _d["GEOLEV2"].map(DIVISION_LABELS)
+    div = _d
+NOTE_S = (pbs.NOTE + " · same territory as the sample · Matric+ from 2017 (not published for 2023); "
+          "'piped water' = tap water as main source; districts grouped into the 12 IPUMS divisions") if OFFICIAL_MODE \
+    else "Weighted estimate · PERWT (persons) and HHWT (households)"
 for d in (prov, div):
     d["Development score"] = d[SCORE_COLS].mean(axis=1)
 nat_score = float(nat[SCORE_COLS].mean())
@@ -52,7 +97,7 @@ dbest = div.sort_values("Development score").iloc[-1]
 dworst = div.sort_values("Development score").iloc[0]
 c1, c2, c3, c4, c5 = st.columns(5)
 with c1:
-    kpi_card("Pakistan Score (1998)", f"{nat_score:.0f} / 100", "Average of 8 indicators")
+    kpi_card(f"Pakistan Score ({YR})", f"{nat_score:.0f} / 100", "Average of 8 indicators")
 with c2:
     kpi_card("Top Province", best["Province"], f"Score {best['Development score']:.0f}")
 with c3:
@@ -64,22 +109,22 @@ with c5:
 
 st.markdown("<br>", unsafe_allow_html=True)
 caveat_banner(
-    "<b>Development score (0–100):</b> the simple average of eight 1998 indicators where higher is better — literacy, female literacy, "
+    f"<b>Development score (0–100):</b> the simple average of eight {YR} indicators where higher is better — literacy, female literacy, "
     "Matric+ adults, electricity, piped water inside, gas for cooking, own bathroom, and women aged 20–24 not yet married. "
     "It is a transparent summary for comparison, not an official index."
 )
 
 # ── Row 1: province score + rank heatmap ─────────────────────────────────────
-section_header(1, "Development score and ranks", "Overall score and rank on each indicator (1998)")
+section_header(1, "Development score and ranks", f"Overall score and rank on each indicator ({YR})")
 col1, col2 = st.columns(2)
 with col1:
     ps = pd.concat([prov[["Province", "Development score"]],
                     pd.DataFrame([{"Province": "Pakistan", "Development score": nat_score}])]).sort_values("Development score")
     fig = bar_chart(ps, x="Development score", y="Province", orientation="h", label="num", height=380)
     fig.update_traces(marker_color=[PROV_COLORS.get(p, "#94A3B8") for p in ps["Province"]], texttemplate="%{x:.0f}")
-    fig.update_layout(xaxis_title="Development score, 1998 (0–100)", yaxis_title="", showlegend=False)
-    chart_box(fig, f"{best['Province']} scores {best['Development score']:.0f}, about {best['Development score'] / max(worst['Development score'], 1):.1f}× {worst['Province']} ({worst['Development score']:.0f})",
-              note="Weighted estimate · PERWT (persons) and HHWT (households)")
+    fig.update_layout(xaxis_title=f"Development score, {YR} (0–100)", yaxis_title="", showlegend=False)
+    chart_box(fig, f"{best['Province']} scores {best['Development score']:.0f}, about {best['Development score'] / max(worst['Development score'], 1):.1f}× {worst['Province']} ({worst['Development score']:.0f}) in {YR}",
+              note=NOTE_S)
 
 with col2:
     cols = [n for n, _, _, _ in INDICATORS]
@@ -97,8 +142,7 @@ with col2:
     fig.update_xaxes(tickangle=-35)
     fig.update_yaxes(autorange="reversed")
     fig.update_layout(height=380, yaxis_title="", xaxis_title="")
-    chart_box(fig, "Rank on each indicator (dark green = best, pink = worst); cells show the value",
-              note="Weighted estimate · PERWT / HHWT · 1998")
+    chart_box(fig, f"Rank on each indicator, {YR} (dark green = best, pink = worst); cells show the value", note=NOTE_S)
 
 # ── Row 2: gap to national average + gender parity ───────────────────────────
 section_header(2, "Gaps and gender parity", "Distance from the national average; female ÷ male literacy")
@@ -113,9 +157,9 @@ with col3:
     fig = bar_chart(gl, x="Indicator", y="Gap (pts)", color="Province", barmode="group", color_discrete_map=PROV_COLORS, label="pp", height=420)
     fig.update_traces(texttemplate="%{y:+.0f}")
     fig.add_hline(y=0, line_color="#94A3B8")
-    fig.update_layout(xaxis_title="", yaxis_title="Points above / below Pakistan average (1998)", legend_title_text="")
+    fig.update_layout(xaxis_title="", yaxis_title=f"Points above / below Pakistan average ({YR})", legend_title_text="")
     w = gl[gl["Province"] == worst["Province"]].sort_values("Gap (pts)").iloc[0]
-    chart_box(fig, f"{worst['Province']} is furthest behind on {w['Indicator'].replace(' (HH)', '').lower()} ({w['Gap (pts)']:+.0f} points vs national)")
+    chart_box(fig, f"{worst['Province']} is furthest behind on {w['Indicator'].replace(' (HH)', '').lower()} ({w['Gap (pts)']:+.0f} points vs national, {YR})", note=NOTE_S)
 
 with col4:
     gp = run_query(f"""
@@ -146,17 +190,17 @@ col5, col6 = st.columns(2)
 with col5:
     fig = division_map(div, value_col="Development score", value_label="Score", value_fmt=".0f",
                        hover_cols={"Province": True}, height=520)
-    chart_box(fig, f"A {dbest['Development score'] / max(dworst['Development score'], 1):.1f}× gap separates {dbest['Division']} from {dworst['Division']}",
-              note="Weighted estimate · PERWT / HHWT · 1998 · division shapes approximate")
+    chart_box(fig, f"A {dbest['Development score'] / max(dworst['Development score'], 1):.1f}× gap separates {dbest['Division']} from {dworst['Division']} ({YR})",
+              note=NOTE_S + " · division shapes approximate")
 with col6:
     dv = div.sort_values("Development score")
     fig = bar_chart(dv, x="Development score", y="Division", color="Province", orientation="h", barmode="relative",
                     color_discrete_map=PROV_COLORS, label="num", height=520)
     fig.update_traces(texttemplate="%{x:.0f}", textposition="outside")
     fig.update_yaxes(categoryorder="array", categoryarray=dv["Division"].tolist())
-    fig.update_layout(xaxis_title="Development score, 1998 (0–100)", yaxis_title="", legend_title_text="")
+    fig.update_layout(xaxis_title=f"Development score, {YR} (0–100)", yaxis_title="", legend_title_text="")
     top3 = ", ".join(dv["Division"].tail(3).tolist()[::-1])
-    chart_box(fig, f"Top three divisions: {top3}", note="Weighted estimate · PERWT / HHWT · 1998")
+    chart_box(fig, f"Top three divisions in {YR}: {top3}", note=NOTE_S)
 
 # ── Row 4: inequality across divisions + urban–rural gap within provinces ────
 section_header(4, "Inequality", "Best vs worst divisions; city–village gaps within provinces")
@@ -165,10 +209,10 @@ with col7:
     ineq = pd.DataFrame([{"Indicator": c, "Best ÷ worst division": div[c].max() / max(div[c].min(), 0.1)} for c in SCORE_COLS]).sort_values("Best ÷ worst division")
     fig = bar_chart(ineq, x="Best ÷ worst division", y="Indicator", orientation="h", label="num", height=400)
     fig.update_traces(marker_color="#E07A5F", texttemplate="%{x:.1f}×")
-    fig.update_layout(xaxis_title="Best division ÷ worst division (1998)", yaxis_title="", showlegend=False)
+    fig.update_layout(xaxis_title=f"Best division ÷ worst division ({YR})", yaxis_title="", showlegend=False)
     top = ineq.iloc[-1]
-    chart_box(fig, f"Inequality is starkest for {top['Indicator'].replace(' (HH)', '').lower()}: the best division is {top['Best ÷ worst division']:.0f}× the worst",
-              note="Weighted estimate · PERWT / HHWT · 1998")
+    chart_box(fig, f"Inequality is starkest for {top['Indicator'].replace(' (HH)', '').lower()}: the best division is {top['Best ÷ worst division']:.0f}× the worst ({YR})",
+              note=NOTE_S)
 
 with col8:
     ur = run_query(f"""
@@ -178,14 +222,21 @@ with col8:
         FROM census WHERE YEAR = 1998 GROUP BY GEOLEV1
     """)
     ur["Province"] = ur["GEOLEV1"].map(PROVINCE_LABELS)
+    if OFFICIAL_MODE:
+        _u = pbs.off_rate("lit10", None, by="Province", area="Urban", years=(2023,)).set_index("Province")["value"]
+        _r = pbs.off_rate("lit10", None, by="Province", area="Rural", years=(2023,)).set_index("Province")["value"]
+        _uf = pbs.off_rate("lit10", None, by="Province", area="Urban", sex="Female", years=(2023,)).set_index("Province")["value"]
+        _rf = pbs.off_rate("lit10", None, by="Province", area="Rural", sex="Female", years=(2023,)).set_index("Province")["value"]
+        ur["gap_all"] = ur["Province"].map(_u - _r)
+        ur["gap_f"] = ur["Province"].map(_uf - _rf)
     ul = ur.melt(id_vars="Province", value_vars=["gap_all", "gap_f"], var_name="Group", value_name="Gap (pts)")
     ul["Group"] = ul["Group"].map({"gap_all": "All people 10+", "gap_f": "Women 10+"})
     fig = bar_chart(ul, x="Province", y="Gap (pts)", color="Group", barmode="group", label="num", height=400,
                     color_discrete_map={"All people 10+": "#5FA8D3", "Women 10+": "#E07A5F"})
     fig.update_traces(texttemplate="%{y:.0f} pts")
-    fig.update_layout(xaxis_title="", yaxis_title="Urban minus rural literacy, 1998 (pts)", legend_title_text="")
+    fig.update_layout(xaxis_title="", yaxis_title=f"Urban minus rural literacy, {YR} (pts)", legend_title_text="")
     t = ur.sort_values("gap_f").iloc[-1]
-    chart_box(fig, f"Within provinces, the city–village divide is widest for women in {t['Province']} ({t['gap_f']:.0f} points)")
+    chart_box(fig, f"Within provinces, the city–village divide is widest for women in {t['Province']} ({t['gap_f']:.0f} points, {YR})", note=NOTE_S)
 
 # ── Row 5: official 2023 gaps + is the gap closing? ──────────────────────────
 section_header(5, "2023: gaps and catch-up", "Official 2023 gaps and whether lagging provinces are catching up")
@@ -219,10 +270,11 @@ with col10:
     chart_box(fig, f"The gap is closing: the lowest province reached {r.loc['Female literacy', '2023']:.0f}% of the highest on female literacy in 2023 (vs {r.loc['Female literacy', '1998']:.0f}% in 1998)", note=OFFICIAL)
 
 # ── Full scorecard table ─────────────────────────────────────────────────────
-st.subheader("Full scorecard (1998, weighted)")
+st.subheader(f"Full scorecard ({YR_PICK})")
 tbl = prov.set_index("Province")[[n for n, _, _, _ in INDICATORS] + ["Development score"]].copy()
 tbl.loc["Pakistan"] = list(nat[[n for n, _, _, _ in INDICATORS]].values) + [nat_score]
 tbl = tbl.round(1).reset_index()
 st.dataframe(tbl, hide_index=True, use_container_width=True)
-st.caption("⚖️ Source: Gallup Pakistan analysis of IPUMS-International census microdata (1998), weighted by PERWT (persons) and HHWT (households). "
-           "Housing indicators are shares of households; others are shares of people.")
+st.caption(("⚖️ Official PBS census tables, 2023 (Matric+ from 2017); same territory as the sample. " if OFFICIAL_MODE else
+            "⚖️ Source: Gallup Pakistan analysis of IPUMS-International census microdata (1998), weighted by PERWT (persons) and HHWT (households). ")
+           + "Housing indicators are shares of households; others are shares of people.")

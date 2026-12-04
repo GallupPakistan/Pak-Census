@@ -40,10 +40,11 @@ P = {
     "labour": st.Page("pages/08_Labour_Work.py", title="Labour & Work", icon=":material/work:"),
     "cross": st.Page("pages/09_Cross_Year.py", title="Cross-Year Comparison", icon=":material/compare_arrows:"),
     "score": st.Page("pages/12_Province_Scorecard.py", title="Province Scorecard", icon=":material/leaderboard:"),
+    "census": st.Page("pages/13_Census_2017_2023.py", title="Census 2017 & 2023 (Districts)", icon=":material/table_view:"),
     "method": st.Page("pages/10_Data_Availability.py", title="Methodology & Disclaimer", icon=":material/fact_check:"),
 }
 pages = {
-    "Headlines": [P["exec"], P["overview"], P["thennow"]],
+    "Headlines": [P["exec"], P["overview"], P["thennow"], P["census"]],
     "Themes": [P["pop"], P["geo"], P["urban"], P["edu"], P["mar"], P["hh"], P["housing"], P["labour"]],
     "Comparisons": [P["cross"], P["score"]],
     "About": [P["method"]],

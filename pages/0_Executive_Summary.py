@@ -122,10 +122,10 @@ q = pd.DataFrame([
     {"Indicator": "Annual growth rate (%)", "1972": None, "1981": None, "1998": N[1998]["growth"], "2017": N[2017]["growth"], "2023": N[2023]["growth"], "Source": "PBS"},
     {"Indicator": "Urban share (%)", "1972": None, "1981": N[1981]["urban"], "1998": N[1998]["urban"], "2017": N[2017]["urban"], "2023": N[2023]["urban"], "Source": "PBS"},
     {"Indicator": "Literacy 10+ (%)", "1972": N[1972]["lit"], "1981": N[1981]["lit"], "1998": N[1998]["lit"], "2017": N[2017]["lit"], "2023": N[2023]["lit"], "Source": "PBS"},
-    {"Indicator": "Female literacy 10+ (%)", "1972": N[1972]["lit_f"], "1981": N[1981]["lit_f"], "1998": N[1998]["lit_f"], "2017": None, "2023": N[2023]["lit_f"], "Source": "PBS"},
+    {"Indicator": "Female literacy 10+ (%)", "1972": N[1972]["lit_f"], "1981": N[1981]["lit_f"], "1998": N[1998]["lit_f"], "2017": N[2017]["lit_f"], "2023": N[2023]["lit_f"], "Source": "PBS"},
     {"Indicator": "Household size (persons)", "1972": None, "1981": None, "1998": N[1998]["hh_size"], "2017": N[2017]["hh_size"], "2023": N[2023]["hh_size"], "Source": "PBS"},
     {"Indicator": "Households with electricity (%)", "1972": None, "1981": None, "1998": N[1998]["elec"], "2017": N[2017]["elec"], "2023": N[2023]["elec"], "Source": "PBS"},
-    {"Indicator": "Firewood main cooking fuel (%)", "1972": None, "1981": None, "1998": N[1998]["wood_cook"], "2017": None, "2023": N[2023]["wood_cook"], "Source": "PBS"},
+    {"Indicator": "Firewood main cooking fuel (%)", "1972": None, "1981": None, "1998": N[1998]["wood_cook"], "2017": N[2017]["wood_cook"], "2023": N[2023]["wood_cook"], "Source": "PBS"},
     {"Indicator": "Women 20–24 ever married (%)", "1972": round(float(y73["f2024_ever"]), 1), "1981": round(float(s.loc[1981, "f2024_ever"]), 1), "1998": round(float(y98["f2024_ever"]), 1), "2017": None, "2023": None, "Source": "IPUMS sample (1972 col = 1973 sample)"},
 ])
 st.dataframe(q, hide_index=True, use_container_width=True)

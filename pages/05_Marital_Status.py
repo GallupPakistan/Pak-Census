@@ -9,7 +9,9 @@ from utils.filters import get_filter_clauses
 from utils.labels import MARST_LABELS, SEX_LABELS, PROVINCE_LABELS
 from utils.sql import rate, MAR15, AGE_GROUP_SQL, AGE_GROUP_ORDER
 from ui.theme import SEX_COLORS, MARST_COLORS, YEAR_COLORS
-from charts.common import bar_chart, line_chart, heatmap_chart, stacked_share_bar, chart_box
+from charts.common import bar_chart, line_chart, heatmap_chart, stacked_share_bar, chart_box, W_PERSON
+from utils import pbs
+WP = W_PERSON + pbs.PLUS
 
 render_topbar(
     title="Marital Status",
@@ -41,17 +43,22 @@ kpi_df["Year"] = kpi_df["YEAR"].astype(str)
 y73 = kpi_df.iloc[0]
 y98 = kpi_df.iloc[-1]
 y81 = kpi_df[kpi_df["YEAR"] == 1981].iloc[0] if 1981 in kpi_df["YEAR"].values else y98
+def o23(ind, sex="All", by=None):
+    r = pbs.off_rate(ind, flt, sex=sex, by=by)
+    return r if by else r.set_index("Year")["value"]
+_g = lambda ser: ser.get("2023", float("nan"))
+o_f2024 = 100 - o23("marage:20-24:never", "Female")
 c1, c2, c3, c4, c5 = st.columns(5)
 with c1:
-    kpi_card("Never Married 15+ (73→98)", f"{y73['never_pct']:.1f}% → {y98['never_pct']:.1f}%", f"1981: {y81['never_pct']:.1f}%")
+    kpi_card("Never Married 15+ (73→2023)", f"{y73['never_pct']:.1f}% → {_g(o23('mar_never')):.1f}%", f"1998: {y98['never_pct']:.1f}%")
 with c2:
-    kpi_card("Married 15+ (73→98)", f"{y73['married_pct']:.1f}% → {y98['married_pct']:.1f}%", f"1981: {y81['married_pct']:.1f}%")
+    kpi_card("Married 15+ (73→2023)", f"{y73['married_pct']:.1f}% → {_g(o23('mar_married')):.1f}%", f"1998: {y98['married_pct']:.1f}%")
 with c3:
-    kpi_card("Widowed 15+ (73→98)", f"{y73['widowed_pct']:.1f}% → {y98['widowed_pct']:.1f}%", f"1981: {y81['widowed_pct']:.1f}%")
+    kpi_card("Widowed 15+ (73→2023)", f"{y73['widowed_pct']:.1f}% → {_g(o23('mar_widowed')):.1f}%", f"1998: {y98['widowed_pct']:.1f}%")
 with c4:
-    kpi_card("Separated / Divorced", f"{y73['divorced_pct']:.2f}% → {y98['divorced_pct']:.2f}%", f"1981: {y81['divorced_pct']:.2f}%")
+    kpi_card("Separated / Divorced", f"{y73['divorced_pct']:.2f}% → {_g(o23('mar_divorced')):.2f}%", f"1998: {y98['divorced_pct']:.2f}% · 2023 official")
 with c5:
-    kpi_card("Women 20–24 Ever Married", f"{y73['f2024_ever']:.1f}% → {y98['f2024_ever']:.1f}%", f"1981: {y81['f2024_ever']:.1f}%")
+    kpi_card("Women 20–24 Ever Married", f"{y73['f2024_ever']:.1f}% → {_g(o_f2024):.1f}%", f"1998: {y98['f2024_ever']:.1f}%")
 
 st.markdown("<br>", unsafe_allow_html=True)
 
@@ -95,17 +102,19 @@ with col3:
     """)
     hm["Province"] = hm["GEOLEV1"].map(PROVINCE_LABELS)
     hm["Year"] = hm["YEAR"].astype(str)
+    hm = pd.concat([hm, o23("mar_married", by="Province").rename(columns={"value": "married_pct"})], ignore_index=True)
     fig = heatmap_chart(hm, x="Year", y="Province", z="married_pct", text_fmt=".1f")
     fig.update_layout(xaxis_title="Census Year", yaxis_title="", coloraxis_colorbar_title="Married %")
-    pv = hm.pivot(index="Province", columns="YEAR", values="married_pct")
-    if 1973 in pv.columns and 1998 in pv.columns:
-        ch = (pv[1998] - pv[1973]).sort_values()
-        t = f"Married share (15+) fell most in {ch.index[0]} ({ch.iloc[0]:+.1f} pts, 1973→98)"
+    pv = hm.pivot(index="Province", columns="Year", values="married_pct")
+    _last = "2023" if "2023" in pv.columns else "1998"
+    if "1973" in pv.columns and _last in pv.columns:
+        ch = (pv[_last] - pv["1973"]).sort_values()
+        t = f"Married share (15+) fell most in {ch.index[0]} ({ch.iloc[0]:+.1f} pts, 1973→{_last})"
         if ch.iloc[-1] > 0:
             t += f"; it rose slightly in {ch.index[-1]}"
     else:
         t = "Married share of adults (15+, %) by province"
-    chart_box(fig, t)
+    chart_box(fig, t, note=WP)
 
 with col4:
     wd = run_query(f"""
@@ -130,16 +139,22 @@ with col5:
     """)
     em["Province"] = em["GEOLEV1"].map(PROVINCE_LABELS)
     em["Year"] = em["YEAR"].astype(str)
+    _e = o23("marage:20-24:never", "Female", by="Province")
+    _e["ever_pct"] = 100 - _e["value"]
+    em = pd.concat([em, _e[["Year", "Province", "ever_pct"]]], ignore_index=True)
     fig = bar_chart(em, x="Province", y="ever_pct", color="Year", barmode="group", color_discrete_map=YEAR_COLORS, label="pct0")
     fig.update_layout(xaxis_title="", yaxis_title="Women 20–24 ever married (%)")
-    chart_box(fig, f"Fewer young women married early: {y73['f2024_ever']:.0f}% of women 20–24 had married in 1973 vs {y98['f2024_ever']:.0f}% in 1998")
+    chart_box(fig, f"Fewer young women marry early: {y73['f2024_ever']:.0f}% of women 20–24 had married in 1973 vs {_g(o_f2024):.0f}% in 2023", note=WP)
 
 with col6:
-    fig = bar_chart(kpi_df, x="Year", y="m2529_never", label="pct")
+    _m = o23("marage:25-29:never", "Male")
+    mdf = pd.concat([kpi_df[["Year", "m2529_never"]], pd.DataFrame({"Year": _m.index, "m2529_never": _m.values})], ignore_index=True)
+    fig = bar_chart(mdf, x="Year", y="m2529_never", label="pct")
     fig.update_traces(marker_color=SEX_COLORS["Male"])
     fig.update_layout(xaxis_title="Census Year", yaxis_title="Men 25–29 never married (%)", showlegend=False)
-    verb = "later" if y98["m2529_never"] > y73["m2529_never"] else "earlier"
-    chart_box(fig, f"Men were marrying {verb}: {y73['m2529_never']:.0f}% of men 25–29 were single in 1973 vs {y98['m2529_never']:.0f}% in 1998")
+    _lv = mdf["m2529_never"].iloc[-1]
+    verb = "later" if _lv > y73["m2529_never"] else "earlier"
+    chart_box(fig, f"Men are marrying {verb}: {y73['m2529_never']:.0f}% of men 25–29 were single in 1973 vs {_lv:.0f}% in {mdf['Year'].iloc[-1]}", note=WP)
 
 # ── Row 4: divorce by sex + married women 15–49 ───────────────────────────────
 section_header(4, "Divorce and married women", "Separation and divorce; married women of reproductive age")
@@ -151,15 +166,21 @@ with col7:
     """)
     dv["Sex"] = dv["SEX"].map(SEX_LABELS)
     dv["Year"] = dv["YEAR"].astype(str)
+    dv = pd.concat([dv, pbs.off_rate("mar_divorced", flt, by="Sex").rename(columns={"value": "div_pct"})], ignore_index=True)
     fig = bar_chart(dv, x="Year", y="div_pct", color="Sex", barmode="group", color_discrete_map=SEX_COLORS, label="pct2")
     fig.update_layout(xaxis_title="Census Year", yaxis_title="Separated / divorced (% of 15+)", legend_title_text="")
-    chart_box(fig, f"Divorce and separation stayed rare: at most {dv['div_pct'].max():.2f}% of adults in any year")
+    chart_box(fig, f"Divorce and separation stay rare: at most {dv['div_pct'].max():.2f}% of adults in any year", note=WP)
+    st.caption("ℹ️ 2023 counts 'separated' separately from 'divorced'; both are combined here.")
 
 with col8:
-    fig = bar_chart(kpi_df, x="Year", y="mw_m", label="M")
+    _mw = pbs.off_composition("marage:", flt, sex="Female")
+    _mw = _mw[_mw["cat"].isin([f"{a}:married" for a in ("15-19", "20-24", "25-29", "30-34", "35-39", "40-44", "45-49")])]
+    _mw = _mw.groupby("Year")["value"].sum() / 1e6
+    mwd = pd.concat([kpi_df[["Year", "mw_m"]], pd.DataFrame({"Year": _mw.index, "mw_m": _mw.values})], ignore_index=True)
+    fig = bar_chart(mwd, x="Year", y="mw_m", label="M")
     fig.update_traces(marker_color=SEX_COLORS["Female"])
     fig.update_layout(xaxis_title="Census Year", yaxis_title="Married women 15–49 (M)", showlegend=False)
-    chart_box(fig, f"Married women of reproductive age: {y73['mw_m']:.1f}M → {y98['mw_m']:.1f}M")
+    chart_box(fig, f"Married women of reproductive age: {y73['mw_m']:.1f}M (1973) → {mwd['mw_m'].iloc[-1]:.1f}M ({mwd['Year'].iloc[-1]})", note=WP)
 
 # ── Row 5: early marriage by literacy + married share by age across years ─────
 section_header(5, "Education and marriage", "Literate women and men marry later")
@@ -195,3 +216,26 @@ with col10:
 
 st.caption("All marital-status figures use the population aged 15+ (weighted by PERWT). The censuses asked marital status of different age groups "
            "(1981: 15+, 1998: 10+, 1973: all ages), so a common 15+ base keeps the three years comparable.")
+
+
+# ── The long view: IPUMS 1973–1998 + official PBS 2017 & 2023 ────────────────
+from components.longview import long_view, first_last
+from utils import pbs as _pbs
+from utils.sql import rate as _rate, LIT10 as _LIT10, HHROW as _HHROW
+
+section_header(6, "Marriage 1973 → 2023", "Sample estimates joined with the official 2017 and 2023 census tables")
+
+_flt_all = get_filter_clauses(use_year=False)
+from utils.sql import MAR15 as _MAR15
+_c1, _c2 = st.columns(2)
+with _c1:
+    long_view([
+        {"name": "Men never married", "sql": _rate("MARST = 1", _MAR15 + " AND SEX = 1"), "pbs": "mar_never", "sex": "Male"},
+        {"name": "Women never married", "sql": _rate("MARST = 1", _MAR15 + " AND SEX = 2"), "pbs": "mar_never", "sex": "Female"},
+    ], _flt_all, lambda d: (f"Never-married women (15+): " + "{:.1f}%".format(first_last(d, "Women never married")[0]) + " in " + first_last(d, "Women never married")[2] + " → " + "{:.1f}%".format(first_last(d, "Women never married")[1]) + " in " + first_last(d, "Women never married")[3]) if first_last(d, "Women never married")[0] is not None else "Never-married women (15+)", colors={"Men never married": "#1F6F8B", "Women never married": "#E07A5F"})
+with _c2:
+    long_view([
+        {"name": "Widowed women", "sql": _rate("MARST = 4", _MAR15 + " AND SEX = 2"), "pbs": "mar_widowed", "sex": "Female"},
+        {"name": "Divorced/separated women", "sql": _rate("MARST = 3", _MAR15 + " AND SEX = 2"), "pbs": "mar_divorced", "sex": "Female"},
+    ], _flt_all, "Widowed and divorced/separated women (15+), 1973 → 2023", colors={"Widowed women": "#8A94A6", "Divorced/separated women": "#E07A5F"},
+       caveat="2023 separates 'separated' from 'divorced'; both are combined here to match earlier censuses.")
