@@ -214,3 +214,117 @@ The official 2017 and 2023 census figures now appear inside the existing charts 
 - 2023 attainment levels and the 2023 employment table.
 
 ---
+
+## Round 8 — District level 1973–1998 (IPUMS extract #2)
+- New IPUMS extract (ipumsi_00002) adds DISTPK (district) and GEO2_PK. `data/pak_census_*.parquet` rebuilt with the two new
+  columns (tools/convert_ipums.py). Rows, weighted population, urban share and literacy are identical to the old files.
+- New table `data/ipums_district_1973_1998.parquet` (+ .csv), built by tools/build_ipums_district.py: 46 / 65 / 106 districts
+  in 1973 / 1981 / 1998 × area × sex × 18 indicators (population, households, literacy, matric+, marriage, age, and 1998
+  housing). Aggregates only. District names from the IPUMS DISTPK codebook; `pbs_district` links each one by name to the
+  2017/2023 PBS tables.
+- New page 14 "District Trends 1973–2023": district selector, 1973→2023 trend charts, 1998 housing vs province and Pakistan,
+  district ranking for any indicator/year, and a downloadable table.
+- tools/build_powerbi_trend.py: one long CSV (1973–2023) keyed to the Power BI Digital Census district names.
+- Caveats shown on the page: names matched, not boundaries; 1973 code 611 = Rawalpindi + Islamabad; 1981 sample has no
+  household structure (no household counts for 1981).
+
+## Round 9 — District filter on every page; source lines removed
+- Sidebar: new **District** filter (110 IPUMS districts, filtered by the Province selection; census years in brackets).
+  Every IPUMS chart adds `DISTPK = …`; the 2017/2023 official bars switch to the PBS district of the same name
+  (old districts with no 2017/2023 equivalent hide the official bars). A note under the page header says which district is on.
+- Pages that cannot work for one district: Geography (division maps) ignores the filter and says so; Cross-Year needs a
+  district with both 1973 and 1998 data, otherwise it explains and points to District Trends. A year with no data for the
+  district shows a message instead of empty charts. Census 2017 & 2023 and District Trends keep their own selectors.
+- Chart builders return a "No data for this selection" panel instead of failing when one district leaves too little data;
+  KPI cards show n/a for missing values. Fixed the pages that assumed every year / both urban and rural exist.
+- Removed the "Source: … · Weighted estimate …" line under every chart (CSV download kept); sources stay on the
+  Methodology page.
+
+## Round 10 — District insights (boss-review additions)
+- New page **District Insights (who moved)**: for 9 indicators (literacy total/female/male, electricity or solar,
+  grid electricity, gas, wood, urban share, married 15+) and any province — biggest and smallest improvements
+  1998→2023, every district as a 1998-vs-2023 dumbbell, the spread between districts 1973–2023 (lowest/mean/highest,
+  standard deviation, table of best and worst district per year), districts below a chosen threshold per census,
+  a "double lag" list, and sample sizes behind each district. CSV download of the comparison.
+- Executive Summary: new "What the districts show" section with four findings (female literacy <20%: 55 → 9
+  districts; district gap not closing, SD 15.2 → 16.1; biggest/smallest literacy gains; districts with light in
+  fewer than half of homes 31 → 6 counting solar).
+- "Electricity or solar" indicator: 2017/2023 count solar separately, so grid-only shares fall in some districts.
+
+## Round 11 — 2023 census at tehsil level (step 1 of bringing the Power BI dashboard into Streamlit)
+- New `data_official/pbs_2023_tehsil.parquet` (tools/build_tehsil_2023.py): 592 tehsil-level units (tehsil, taluka,
+  sub-division, sub-tehsil, de-excluded area) in 137 districts, 82 indicators, from the PBS tehsil tables
+  (fahad-mirza/pakistan_census_2023_tables, District_Tehsil_Tables) — the same source the Power BI dashboard used.
+  Same indicator definitions as the district table, plus building structures, housing-unit types, school attendance and
+  enrolment (5–16), disability by type, and nationality (district only).
+- Fixed two PDF-conversion errors: Muzaffargarh's Chowk Sarwar Shaheed tehsil (split into "SHAHEED" + a second
+  "ALIPUR"), and Tando Muhammad Khan's own tehsil labelled DISTRICT.
+- Check (tools/check_tehsil_2023.py): tehsils summed to district equal the PBS district table — population exactly
+  241,499,431; 99.9% of district counts within 0.5%. Remaining gaps are PBS base gaps (Quetta religion; 5–16 and
+  10–14 bases in a few districts).
+- District table: households now the exact PBS count (Table 22: 38,292,556; household size 6.31) instead of
+  population ÷ rounded household size; Bajaur 10–14 literacy base fixed (was 118%).
+
+## Round 12 — Tehsil filter (step 2)
+- Sidebar: **Tehsil (2023 only)** appears under District once a district is chosen. All official 2023 figures on the
+  sidebar pages then switch to that tehsil (2017 is not available by tehsil; 1973–1998 stay at district level).
+  Tables PBS publishes only by district (five-year age groups, marital status, relationship to head) keep the
+  district's 2023 values; the note under the header explains this. Cross-Year ignores the tehsil (it compares censuses).
+- District list now also has the 38 districts created after 1998 (e.g. Chiniot, Tando Allahyar, Keamari, Kurram):
+  their sample charts are empty, official 2017/2023 figures and tehsils work.
+- Data fixes found while wiring tehsils: Table 1 spells "Tando Ahyar" (2023 population was split from Tando
+  Allahyar's other figures in the district table — now merged); nine tehsil names spelled differently between tables
+  unified (Allai, Kallar Kahar, Chaman City, 18-Hazari, Kallag, Saddar (Quetta), Kallar Sayaddan, Tando Allahyar).
+  591 tehsils in 136 districts, every one with the full indicator set; tehsil sums still equal the district table.
+
+## Round 13 — Census 2023 Detail pages, people (step 3 of bringing the Power BI dashboard in)
+- New sidebar group **Census 2023 Detail (to tehsil)** with five pages, all driven by the sidebar Province → District
+  → Tehsil and Area filters (utils/c23.py): **Region Profile** (population, households, growth 2017–23, density,
+  urban share, sex ratio, key rates, a sortable table of every province/district/tehsil, largest and fastest-growing),
+  **Age & Marital Status** (PBS age groups by tehsil, pyramid and marriage by district), **Religion, Language &
+  Nationality**, **Literacy & Schooling** (literacy by age/sex/area, gender gap, ever attended, out of school,
+  enrolment by level), **Disability** (six domains by sex and area). Comparisons are always one level down
+  (provinces → districts → tehsils).
+- Tehsil table: added PBS Table 5 age groups and Table 16 disability by type and sex (101 indicators).
+- Every chart gets a unique key (fixes duplicate-ID errors when two charts are identical, e.g. one-tehsil districts).
+
+## Round 14 — Census 2023 Detail pages, housing and Welfare Index (step 4)
+- **Homes**: kacha / semi-pakka / pakka, rooms, ownership and the owner's sex, housing units (regular, institutional,
+  homeless) and building structures — total, urban, rural, and compared across provinces/districts/tehsils.
+- **Facilities**: main source of light, cooking fuel, kitchen, drinking-water source and location, toilet and washroom,
+  with a "compare by facility" ranking.
+- **Welfare Index**: the Power BI index rebuilt — the same nine indicators (literacy, ever attended school, primary
+  enrolment, electricity; and, reversed, disability, kacha homes, no toilet, firewood, no kitchen), each scored 0–100
+  min–max against all 136 districts or all 591 tehsils of Pakistan, index = average (Power BI showed the 0–900 sum;
+  same ranking). Rank of the selected district/tehsil, component scores, full table and CSV. Unlike Power BI, the min
+  and max are taken over districts (or tehsils), not over mixed district × urban/rural rows.
+- Tehsil table: full housing category breakdowns from Tables 20 and 22–25 (140 indicators).
+
+## Round 15 — maps to tehsil level, final checks
+
+- **Maps** on every Census 2023 Detail page (Region Profile, Age, Religion & Language, Education, Disability, Homes,
+  Facilities, Welfare Index). Choose what to show; for Pakistan or a province choose District or Tehsil; when a district
+  is selected the map shows its tehsils, and a selected tehsil is outlined in orange.
+  - Shapes: geoBoundaries ADM3 tehsils (`assets/pk_tehsils_2023.geojson`, 512 shapes) and districts built from them
+    (`assets/pk_districts_2023.geojson`, 136). Links in `assets/tehsil_shape_map.csv`; rebuild with
+    `tools/build_tehsil_shapes.py`. 589 of 591 PBS tehsils are on the map. Where the boundary file is older than
+    the 2023 tehsils (e.g. Lahore's 5 tehsils sit in 2 shapes), the tehsils share one shape and are combined.
+  - The Power BI shape table linked Haripur's Khanpur to Khanpur in Sindh and Khushab's Nowshera to Nowshera in KP;
+    these two are left off the map rather than drawn in the wrong place.
+  - Maps load no base map from the internet (`static/world_110m.json` is an empty stand-in; static serving is on).
+- **Chart titles under the district filter**: 26 charts whose insight titles compare provinces now show a plain title
+  for the district (e.g. "Lahore district: Literacy (10+) by census year (%)"). Missing values in titles show "n/a".
+- Then & Now and Province Scorecard compare provinces only: they say so when a district is selected, and the district
+  banner is not shown there.
+- Fixes: Region Profile for a fully rural tehsil (no urban rows); Religion for an area with no rows.
+- **Checks**: tehsil populations equal Power BI's for 564 of 565 matched tehsils. The exception is a Power BI error:
+  Hyderabad tehsil (Hyderabad district) is missing its urban part (101,104 people), so Power BI's total is 241.40M
+  vs PBS 241.50M. All 24 pages run without errors in 8 filter scopes (`tools/test_all_pages.py`).
+
+## Round 16 — Home page
+
+- New **Home** page (`pages/home.py`), now the page the app opens on. It has a card for each of the 24 pages, grouped
+  like the sidebar (Headlines, Themes, Comparisons, Census 2023 Detail, About). Each card shows the years and the
+  lowest level the page covers (national, province, district or tehsil). Click anywhere on a card to open the page.
+  Sidebar filters carry over to the page opened.
+- Executive Summary is no longer the default page; its address is now `/Executive_Summary`.

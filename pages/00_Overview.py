@@ -109,8 +109,13 @@ prov_df = pd.concat([prov_df, pbs.off_count("pop", flt, by="Province").rename(co
 with col3:
     fig = line_chart(prov_df, x="Year", y="pop_m", color="Province", color_discrete_map=PROV_COLORS, label="M")
     fig.update_layout(xaxis_title="Census Year", yaxis_title="Population (Millions)")
-    top_p = prov_df[prov_df["Year"] == prov_df["Year"].max()].sort_values("pop_m", ascending=False).iloc[0]
-    chart_box(fig, f"{top_p['Province']} remained the largest province ({top_p['pop_m']:.1f}M in {top_p['Year']})", note=WP)
+    _lp = prov_df.dropna(subset=["pop_m"])
+    _lp = _lp[_lp["Year"] == _lp["Year"].max()].sort_values("pop_m", ascending=False)
+    if len(_lp) > 1:
+        top_p = _lp.iloc[0]
+        chart_box(fig, district="Population by census year (millions)", title=f"{top_p['Province']} remained the largest province ({top_p['pop_m']:.1f}M in {top_p['Year']})", note=WP)
+    else:
+        chart_box(fig, "Population by census year", note=WP)
 
 with col4:
     snap_prov = run_query(f"""
@@ -120,9 +125,12 @@ with col4:
     fig = px.treemap(snap_prov, path=["Province"], values="pop_m", color="Province", color_discrete_map=PROV_COLORS, height=380)
     fig.update_traces(texttemplate="<b>%{label}</b><br>%{value:.1f}M<br>%{percentRoot:.1%}", textfont_size=13)
     snap_lbl = flt_snap["snap_label"]
-    top_s = snap_prov.sort_values("pop_m", ascending=False).iloc[0]
-    share_s = 100.0 * top_s["pop_m"] / max(snap_prov["pop_m"].sum(), 1e-6)
-    chart_box(fig, f"{top_s['Province']} held {share_s:.1f}% of the population in {snap_lbl}")
+    if len(snap_prov):
+        top_s = snap_prov.sort_values("pop_m", ascending=False).iloc[0]
+        share_s = 100.0 * top_s["pop_m"] / max(snap_prov["pop_m"].sum(), 1e-6)
+        chart_box(fig, district="Population by census year", title=f"{top_s['Province']} held {share_s:.1f}% of the population in {snap_lbl}")
+    else:
+        st.info(f"No {snap_lbl} sample data for this selection.")
 
 # ── Row 3: urban & rural population + literacy by sex ──────────────────────────
 section_header(3, "Cities and literacy", "Urban and rural population; literacy of men and women")
@@ -139,7 +147,7 @@ with col5:
     fig.update_layout(xaxis_title="Census Year", yaxis_title="Population (Millions)", legend_title_text="")
     ly = ur["Year"].max()
     u98 = ur[(ur["Year"] == ly) & (ur["Area"] == "Urban")]["pop_m"].sum()
-    chart_box(fig, f"Urban Pakistan reached {u98:.1f}M people by {ly}, but most people still live in rural areas", note=WP)
+    chart_box(fig, district="Urban and rural population by census year", title=f"Urban Pakistan reached {u98:.1f}M people by {ly}, but most people still live in rural areas", note=WP)
 
 with col6:
     lit_trend = run_query(f"""
@@ -169,7 +177,7 @@ with col7:
                             color_discrete_map=BAND_COLORS, orientation="v")
     fig.update_layout(xaxis_title="Census Year", yaxis_title="Share of population (%)")
     ch = bands[bands["band"] == BAND_ORDER[0]].set_index("Year")["pop"] / bands.groupby("Year")["pop"].sum() * 100
-    chart_box(fig, f"About {ch.mean():.0f}% of Pakistanis were children under 15 in every census, 1973–2023", note=WP)
+    chart_box(fig, district="Children under 15 by census year (%)", title=f"About {ch.mean():.0f}% of Pakistanis were children under 15 in every census, 1973–2023", note=WP)
 
 with col8:
     mar = run_query(f"""

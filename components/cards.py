@@ -23,6 +23,8 @@ def _auto_delta(value: str) -> str:
 
 
 def kpi_card(label: str, value: str, sub: str = "") -> None:
+    import re as _re
+    value = _re.sub(r"\bnan\b", "n/a", str(value)); sub = _re.sub(r"\bnan\b", "n/a", str(sub))
     """Render a styled KPI card; 'a → b' values get an automatic change pill."""
     sub_html = f'<div class="kpi-sub">{sub}</div>' if sub else ""
     long_cls = " kpi-value-long" if len(str(value)) > 16 else ""
@@ -34,11 +36,12 @@ def kpi_card(label: str, value: str, sub: str = "") -> None:
     )
 
 
-def section_header(num: int, title: str, desc: str = "") -> None:
-    """Numbered section heading shown above each row of charts."""
+def section_header(num, title: str, desc: str = "") -> None:
+    """Numbered section heading shown above each row of charts (num may also be a short text such as 'Map')."""
     d = f'<div class="section-desc">{desc}</div>' if desc else ""
+    badge = f"{num:02d}" if isinstance(num, int) else str(num)
     st.markdown(
-        f'<div class="section-head"><div class="section-num">{num:02d}</div>'
+        f'<div class="section-head"><div class="section-num">{badge}</div>'
         f'<div><div class="section-title">{title}</div>{d}</div></div>',
         unsafe_allow_html=True,
     )

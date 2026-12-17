@@ -200,7 +200,7 @@ with col7:
     fig = bar_chart(fh, x="Province", y="fem_head", color="Year", barmode="group", color_discrete_map=YEAR_COLORS, label="pct")
     fig.update_layout(xaxis_title="", yaxis_title="Female-headed households (%)")
     t = fh[fh["Year"] == fh["Year"].max()].sort_values("fem_head").iloc[-1]
-    chart_box(fig, f"{t['Province']} has the highest share of female-headed households ({t['fem_head']:.1f}% in {t['Year']})", note=W_PERSON + pbs.PLUS)
+    chart_box(fig, district="Female-headed households (%)", title=f"{t['Province']} has the highest share of female-headed households ({t['fem_head']:.1f}% in {t['Year']})", note=W_PERSON + pbs.PLUS)
 
 with col8:
     kd = run_query(f"""{HH_CTE}
@@ -212,7 +212,7 @@ with col8:
     fig = bar_chart(kd, x="Province", y="kids_per_hh", color="Year", barmode="group", color_discrete_map=YEAR_COLORS, label="num")
     fig.update_layout(xaxis_title="", yaxis_title="Children of the head per household")
     t = kd[kd["Year"] == kd["Year"].max()].sort_values("kids_per_hh").iloc[-1]
-    chart_box(fig, f"{t['Province']} households have the most children ({t['kids_per_hh']:.1f} per household in {t['Year']})", note=WH)
+    chart_box(fig, district="Children per household", title=f"{t['Province']} households have the most children ({t['kids_per_hh']:.1f} per household in {t['Year']})", note=WH)
     st.caption("ℹ️ 2017/2023: sons and daughters of the head ÷ number of household heads (PBS Table 8).")
 
 # ── Row 5: households with elderly + absent members (1998) ────────────────────
@@ -239,7 +239,7 @@ with col10:
     fig.update_traces(marker_color=[PROV_COLORS.get(p, "#64748B") for p in ab["Province"]])
     fig.update_layout(xaxis_title="Household members recorded as absent, 1998 (%)", yaxis_title="", showlegend=False)
     if not ab.empty:
-        chart_box(fig, f"Absent members (e.g. working away) were most common in {ab.iloc[-1]['Province']} ({ab.iloc[-1]['absent_pct']:.1f}%, 1998)")
+        chart_box(fig, district="Absent household members (%)", title=f"Absent members (e.g. working away) were most common in {ab.iloc[-1]['Province']} ({ab.iloc[-1]['absent_pct']:.1f}%, 1998)")
 
 warning_banner(
     "⚠️ <b>Read 1973 vs 1998 household figures with care.</b> The 1973 sample is a household survey (HED) with a different design, "

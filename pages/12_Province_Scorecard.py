@@ -17,6 +17,10 @@ render_topbar(
     title="Province & Division Scorecard",
     subtitle="Ranks, a simple development score, gender parity and regional gaps — 1998 census sample, with official 2023 context",
 )
+from utils import districts as _dd
+if _dd.selected():
+    st.info(f"This page compares provinces, so the district filter ({_dd.selected()['district']}) "
+            "is not applied here. Pages under Themes and the Census 2023 Detail pages use it.")
 year_filter_note("none", "choose the scorecard year below: 1998 (census sample) or 2023 (official PBS district tables grouped into the same provinces and divisions).")
 YR_PICK = st.radio("Scorecard year", ["1998 (census sample)", "2023 (official PBS)"], horizontal=True, key="score_year")
 YR = YR_PICK[:4]
@@ -275,6 +279,4 @@ tbl = prov.set_index("Province")[[n for n, _, _, _ in INDICATORS] + ["Developmen
 tbl.loc["Pakistan"] = list(nat[[n for n, _, _, _ in INDICATORS]].values) + [nat_score]
 tbl = tbl.round(1).reset_index()
 st.dataframe(tbl, hide_index=True, use_container_width=True)
-st.caption(("⚖️ Official PBS census tables, 2023 (Matric+ from 2017); same territory as the sample. " if OFFICIAL_MODE else
-            "⚖️ Source: Gallup Pakistan analysis of IPUMS-International census microdata (1998), weighted by PERWT (persons) and HHWT (households). ")
-           + "Housing indicators are shares of households; others are shares of people.")
+st.caption("Housing indicators are shares of households; others are shares of people.")

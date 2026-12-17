@@ -91,7 +91,7 @@ section_header(1, "Age structure", "Population pyramid and which age groups grew
 col1, col2 = st.columns(2)
 with col1:
     _snap = flt_snap["selected_years"][0]
-    pyr_pick = st.radio("Pyramid year", ["1973", "1981", "1998", "2017", "2023"], index=["1973", "1981", "1998"].index(str(_snap)),
+    pyr_pick = st.radio("Pyramid year", ["1973", "1981", "1998", "2017", "2023"], index=["1973", "1981", "1998"].index(str(_snap)) if str(_snap) in ("1973", "1981", "1998") else 2,
                         horizontal=True, key="pyr_year", help="2017 and 2023 are official PBS counts; earlier years are weighted sample estimates.")
     pyr_yr = int(pyr_pick)
 if pyr_yr in (2017, 2023):
@@ -174,7 +174,7 @@ with col4:
     fig.update_traces(texttemplate="%{y:.0f}")
     fig.update_layout(xaxis_title="Census Year", yaxis_title="Males per 100 females")
     hi = sr_prov[sr_prov["Year"] == sr_prov["Year"].max()].sort_values("sex_ratio").iloc[-1]
-    chart_box(fig, f"{hi['Province']} had the most males per 100 females ({hi['sex_ratio']:.0f}) in {hi['Year']}", note=WP)
+    chart_box(fig, district="Males per 100 females by census year", title=f"{hi['Province']} had the most males per 100 females ({hi['sex_ratio']:.0f}) in {hi['Year']}", note=WP)
 
 # ── Row 3: sex ratio by age + mean age by province ────────────────────────────
 section_header(3, "Age patterns", "Sex ratio across ages; how young each province is")
@@ -214,7 +214,7 @@ with col6:
     fig = bar_chart(ma, x="Province", y="mean_age", color="Year", barmode="group", color_discrete_map=YEAR_COLORS, label="num")
     fig.update_layout(xaxis_title="", yaxis_title="Mean age (years)")
     young = ma[ma["Year"] == ma["Year"].max()].sort_values("mean_age").iloc[0]
-    chart_box(fig, f"{young['Province']} had the youngest population (mean age {young['mean_age']:.1f} in {young['Year']})", note=WP)
+    chart_box(fig, district="Mean age by census year", title=f"{young['Province']} had the youngest population (mean age {young['mean_age']:.1f} in {young['Year']})", note=WP)
     st.caption("ℹ️ 2017/2023 mean age is estimated from 5-year age groups (mid-points; 75+ taken as 80).")
 
 # ── Row 4: child share by province + youth (15–24) population ─────────────────
@@ -231,7 +231,7 @@ with col7:
     fig = bar_chart(cs, x="Province", y="child_pct", color="Year", barmode="group", color_discrete_map=YEAR_COLORS, label="pct0")
     fig.update_layout(xaxis_title="", yaxis_title="Children 0–14 (% of population)")
     top = cs[cs["Year"] == cs["Year"].max()].sort_values("child_pct").iloc[-1]
-    chart_box(fig, f"{top['Province']} had the highest share of children ({top['child_pct']:.0f}% in {top['Year']})", note=WP)
+    chart_box(fig, district="Share of children under 15 by census year", title=f"{top['Province']} had the highest share of children ({top['child_pct']:.0f}% in {top['Year']})", note=WP)
 
 with col8:
     yl = kpi_df.melt(id_vars="Year", value_vars=["youth_m_male", "youth_m_female"], var_name="Sex", value_name="Millions")
@@ -274,7 +274,7 @@ with col10:
     fig = bar_chart(cwr, x="Province", y="cwr", color="Year", barmode="group", color_discrete_map=YEAR_COLORS, label="int")
     fig.update_layout(xaxis_title="", yaxis_title="Children 0–4 per 1,000 women")
     hi = cwr[cwr["Year"] == cwr["Year"].max()].sort_values("cwr").iloc[-1]
-    chart_box(fig, f"Child–woman ratio (a fertility signal) was highest in {hi['Province']} ({hi['cwr']:.0f} in {hi['Year']})", note=WP)
+    chart_box(fig, district="Child–woman ratio by census year", title=f"Child–woman ratio (a fertility signal) was highest in {hi['Province']} ({hi['cwr']:.0f} in {hi['Year']})", note=WP)
 
 warning_banner(
     "<b>1981 Age Note:</b> 14,377 rows in 1981 have <code>AGE = 999</code> (missing) and are excluded from all age-based calculations."

@@ -85,7 +85,7 @@ with col1:
     gain = (db["lit_2023"] - db["lit_1973"])
     t = (f"Literacy (10+) rose in every province 1973→2023 (gains of {gain.min():.0f}–{gain.max():.0f} points), but gaps persist"
          if bool((gain > 0).all()) else "Literacy (10+) by province, 1973 vs 2023")
-    chart_box(fig, t, note=WP)
+    chart_box(fig, district="Literacy (10+) by census year (%)", title=t, note=WP)
 
 with col2:
     fh = run_query(f"""
@@ -98,7 +98,7 @@ with col2:
     fig = heatmap_chart(fh, x="Year", y="Province", z="f_lit", height=380, text_fmt=".1f")
     fig.update_layout(xaxis_title="Census Year", yaxis_title="", coloraxis_colorbar_title="Female lit. %")
     lo = fh[fh["Year"] == fh["Year"].max()].sort_values("f_lit").iloc[0]
-    chart_box(fig, f"Female literacy (10+, %) is still lowest in {lo['Province']} ({lo['f_lit']:.1f}% in {lo['Year']})", note=WP)
+    chart_box(fig, district="Female literacy (10+) by census year (%)", title=f"Female literacy (10+, %) is still lowest in {lo['Province']} ({lo['f_lit']:.1f}% in {lo['Year']})", note=WP)
 
 # ── Row 2: literacy by age & sex (snapshot) + literacy by age across years ────
 section_header(2, "Literacy by age", "Young vs old, men vs women, and generational change")
@@ -167,7 +167,7 @@ with col6:
     fig = bar_chart(mp, x="Province", y="matric_pct", color="Year", barmode="group", color_discrete_map=YEAR_COLORS, label="pct")
     fig.update_layout(xaxis_title="", yaxis_title="Adults 25+ with Matric or higher (%)")
     t = mp[mp["Year"] == mp["Year"].max()].sort_values("matric_pct").iloc[-1]
-    chart_box(fig, f"{t['Province']} led on Matric-or-higher adults ({t['matric_pct']:.1f}% in {t['Year']})", note=WP)
+    chart_box(fig, district="Adults with Matric or higher (%)", title=f"{t['Province']} led on Matric-or-higher adults ({t['matric_pct']:.1f}% in {t['Year']})", note=WP)
     st.caption("ℹ️ 2017 from PBS Table 15 (adults 25+); PBS has not published attainment levels for 2023.")
 
 # ── Row 4: literate population (millions) + graduates (thousands) ─────────────
@@ -253,7 +253,7 @@ with _c2:
             _r = _pbs.rate(_ind, provinces=_provs, area=_area, sex=_sx, comparable=True)
             for _, _x in _r.iterrows():
                 _rows.append({"Indicator": _lab, "Year": str(int(_x["year"])), "Sex": _sx, "share_pct": _x["value"]})
-    _sd = pd.DataFrame(_rows)
+    _sd = pd.DataFrame(_rows, columns=["Indicator", "Year", "Sex", "share_pct"])
     _sd["Label"] = _sd["Indicator"] + " · " + _sd["Year"]
     fig = bar_chart(_sd, x="share_pct", y="Label", color="Sex", barmode="group", orientation="h",
                     color_discrete_map=SEX_COLORS, label="pct", height=400)

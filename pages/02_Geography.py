@@ -12,10 +12,20 @@ from ui.theme import PROV_COLORS, YEAR_COLORS
 from charts.common import bar_chart, division_map, division_areas, chart_box, W_HOUSEHOLD, W_PERSON
 from utils import pbs as _pbs0
 
+# This page compares divisions and provinces on maps, so the sidebar district filter is not applied here.
+from utils import districts as _d
+st.session_state["_district_active"] = False
+st.session_state["_pbs_scope"] = None
+st.session_state["_pbs_tehsil"] = None
+st.session_state["_district_banner"] = None
+
 render_topbar(
     title="Geography: Provinces & Divisions",
     subtitle="Population, density, growth and key indicators across the 12 harmonized divisions",
 )
+if _d.selected():
+    st.info(f"This page compares divisions and provinces, so the district filter ({_d.selected()['district']}) is not "
+            "applied here. Every other page uses it.")
 year_filter_note("snapshot", "the density map and division rankings")
 
 flt = get_filter_clauses(use_year=False)

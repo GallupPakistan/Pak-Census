@@ -15,6 +15,10 @@ render_topbar(
     title="Then & Now: Official Census Benchmarks (1972 – 2023)",
     subtitle="How the IPUMS sample compares with official PBS tables, and how Pakistan has changed through the 2017 and 2023 censuses",
 )
+from utils import districts as _dd
+if _dd.selected():
+    st.info(f"This page compares provinces, so the district filter ({_dd.selected()['district']}) "
+            "is not applied here. Pages under Themes and the Census 2023 Detail pages use it.")
 year_filter_note("none", "this page uses national and provincial official figures, plus national sample estimates for comparison.")
 
 CY = {"1972": "#CBD5E1", "1973": "#B8C2CC", "1981": "#5FA8D3", "1998": "#0B5D3B", "2017": "#F2A03D", "2023": "#E07A5F"}

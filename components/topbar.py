@@ -85,3 +85,23 @@ def render_topbar(
     # Rendered inline (not in a fixed-height iframe) so the banner grows with its content.
     flat = "\n".join(line.strip() for line in html.splitlines() if line.strip())
     st.markdown(flat, unsafe_allow_html=True)
+    sel = st.session_state.get("_district_banner")
+    if sel:
+        yrs = ", ".join(str(y) for y in sel["years"])
+        teh = st.session_state.get("_pbs_tehsil")
+        if teh:
+            off = (f"Official bars show <b>2023 for tehsil {teh}</b> ({sel['pbs_district']}); 1973–1998 stay at district "
+                   "level and 2017 is not available by tehsil. Five-year age groups and marital status are published "
+                   "by district only, so those use the district's 2023 values.")
+        elif sel["pbs_district"]:
+            off = f"2017/2023 bars show the PBS district <b>{sel['pbs_district']}</b>."
+        else:
+            off = "This old district has no 2017/2023 equivalent, so official bars are hidden."
+        if not sel.get("sample"):
+            off = ("This district was created after 1998, so the 1973–1998 sample charts are empty; only the "
+                   "official 2017/2023 figures are shown. " + off)
+        st.markdown(
+            f'<div class="filter-note"><b>District filter: {sel["district"]}</b> — every chart below shows this district only '
+            f'(census years with data: {yrs}). {off} Districts are matched by name, not boundaries, and small districts '
+            f'have few sample records, so detailed breakdowns can be noisy. Choose “All districts” in the sidebar to reset.</div>',
+            unsafe_allow_html=True)

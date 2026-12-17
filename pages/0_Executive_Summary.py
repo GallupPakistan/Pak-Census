@@ -115,6 +115,46 @@ for i in range(0, len(findings), 2):
         with c:
             card(*f)
 
+# ── What the districts show (1998 sample vs 2023 census, paired by name) ─────
+from utils import district_insights as _di
+try:
+    H = _di.headline()
+except Exception:
+    H = None
+if H:
+    st.subheader("What the districts show")
+    st.markdown(
+        '<div class="filter-note">District findings compare the 1998 census sample with the 2023 census for the '
+        f'{H["n_paired"]} districts that exist under the same name in both. Details, rankings and caveats are on the '
+        '<b>District Insights</b> page.</div>', unsafe_allow_html=True)
+    _top = ", ".join(f"{t['district']} ({t['y1998']:.0f}% {A} {t['y2023']:.0f}%)" for t in H["top"])
+    _bot = ", ".join(f"{t['district']} ({t['y1998']:.0f}% {A} {t['y2023']:.0f}%)" for t in H["bottom"])
+    dfind = [
+        ("11 · Women's literacy", f"{H['fem20_1998']} {A} {H['fem20_2023']} districts",
+         "Districts where fewer than 1 in 5 women can read have almost disappeared",
+         f"In 1998, {H['fem20_1998']} of {H['fem20_1998_of']} districts had female literacy below 20%. "
+         f"In 2023 only {H['fem20_2023']} of {H['fem20_2023_of']} did.", "District Insights page"),
+        ("12 · The gap between districts", f"{H['gap_1998']:.0f} {A} {H['gap_2023']:.0f} points",
+         "Every district moved up, but the gap between the best and worst did not close",
+         f"The spread of literacy across districts was {H['std_1998']:.1f} points (standard deviation) in 1998 and "
+         f"{H['std_2023']:.1f} in 2023. In 2023 literacy ranged from {H['low_2023_v']:.0f}% in {H['low_2023']} to "
+         f"{H['high_2023_v']:.0f}% in {H['high_2023']}.", "District Insights page"),
+        ("13 · Fastest and slowest", f"+{H['top'][0]['change']:.0f} vs +{H['bottom'][0]['change']:.0f} pts",
+         "Literacy gains ranged from about 27 points to almost none",
+         f"Biggest gains, 1998–2023: {_top}. Smallest: {_bot}. The typical district gained "
+         f"{H['median_change']:.0f} points. Some small changes reflect redrawn boundaries.", "District Insights page"),
+        ("14 · Light at home", f"{H['ele50_1998']} {A} {H['ele50_2023']} districts",
+         "Solar, not only the grid, closed the lighting gap",
+         f"In 1998, {H['ele50_1998']} of {H['ele50_1998_of']} districts had electricity in fewer than half of homes. "
+         f"Counting solar, only {H['ele50_2023']} of {H['ele50_2023_of']} were below half in 2023; on grid electricity "
+         "alone many Balochistan and KP districts still are.", "District Insights page"),
+    ]
+    for i in range(0, len(dfind), 2):
+        cols = st.columns(2)
+        for c, f in zip(cols, dfind[i:i + 2]):
+            with c:
+                card(*f)
+
 # ── Quotable numbers table (with CSV download) ───────────────────────────────
 st.subheader("Quotable numbers")
 q = pd.DataFrame([

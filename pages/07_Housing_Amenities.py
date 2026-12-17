@@ -168,7 +168,7 @@ with col3:
     fig.update_xaxes(categoryorder="array", categoryarray=[c for c in _ord if c in set(hl["Amenity"])], tickangle=-35)
     fig.update_layout(xaxis_title="", yaxis_title="", coloraxis_colorbar_title="% of HH")
     lo = hm.set_index("Province")["Electricity"].idxmin() if not hm.empty else ""
-    chart_box(fig, f"Core services by province, 1998 vs 2023 (% of households) — {lo} lagged on electricity in 1998", note=WO)
+    chart_box(fig, district="Core services, 1998 vs 2023 (% of households)", title=f"Core services by province, 1998 vs 2023 (% of households) — {lo} lagged on electricity in 1998", note=WO)
 
 with col4:
     cnt = run_query(f"""
@@ -241,7 +241,7 @@ with col7:
     fig = stacked_share_bar(d, cat="Group", group="Category", value="hh", order=list(WALL_LABELS.values()),
                             color_discrete_map=dict(zip(WALL_LABELS.values(), ["#F2A03D", "#0B5D3B", "#B45309", "#CBD5E1"])), height=420)
     fig.update_layout(xaxis_title="Share of households (%)", yaxis_title="")
-    chart_box(fig, f"Kacha (mud) walls were most common in {kacha.idxmax()} ({kacha.max():.0f}% of homes in 1998)", note=WO)
+    chart_box(fig, district="Kacha (mud) walls (% of homes)", title=f"Kacha (mud) walls were most common in {kacha.idxmax()} ({kacha.max():.0f}% of homes in 1998)", note=WO)
     st.caption("ℹ️ 2017 from PBS Table 33 (wood/bamboo inside 'Other'). 2023 reports pakka/kacha housing units instead: "
                f"{pbs.off_rate('pakka_unit', OF).set_index('Year')['value'].get('2023', float('nan')):.0f}% pakka.")
 
@@ -325,7 +325,7 @@ ppr["Area"] = ppr["URBAN"].map(URBAN_LABELS)
 fig = bar_chart(ppr, x="Province", y="ppr", color="Area", barmode="group", color_discrete_map=URBAN_COLORS, label="num", height=340)
 fig.update_layout(xaxis_title="", yaxis_title="Persons per room", legend_title_text="")
 worst = ppr.sort_values("ppr").iloc[-1]
-chart_box(fig, f"Crowding was highest in {worst['Area'].lower()} {worst['Province']} ({worst['ppr']:.1f} persons per room)", note=W)
+chart_box(fig, district="Persons per room, urban and rural", title=f"Crowding was highest in {worst['Area'].lower()} {worst['Province']} ({worst['ppr']:.1f} persons per room)", note=W)
 
 st.caption("ROOMS is top-coded at 6, so persons per room is slightly overstated for the largest dwellings. "
            "Code labels follow IPUMS-International harmonized categories. Crowding and the core-services count need "

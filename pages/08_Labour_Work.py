@@ -150,6 +150,8 @@ with col5:
     la["Sex"] = la["SEX"].map(SEX_LABELS) + " 1973"
     for sx in ("Male", "Female"):
         r = act17(sex=sx, grp=GRP, min_age15=True).rename(columns={"group": "age_group"})
+        if r.empty or "lfpr" not in r:
+            continue
         la = pd.concat([la, r.assign(Sex=f"{sx} 2017")[["Sex", "age_group", "lfpr"]]], ignore_index=True)
     fig = line_chart(la.sort_values(["Sex", "age_group"]), x="age_group", y="lfpr", color="Sex",
                      color_discrete_map={"Male 1973": "#1F6F8B", "Female 1973": "#E07A5F", "Male 2017": "#93C5D8", "Female 2017": "#F4B9A8"},
@@ -165,6 +167,8 @@ with col6:
     lp["Sex"] = lp["SEX"].map(SEX_LABELS) + " 1973"
     for sx in ("Male", "Female"):
         r = act17(by="Province", sex=sx, min_age15=True)
+        if r.empty or "lfpr" not in r:
+            continue
         lp = pd.concat([lp, r.assign(Sex=f"{sx} 2017")[["Province", "Sex", "lfpr"]]], ignore_index=True)
     fig = bar_chart(lp, x="Province", y="lfpr", color="Sex", barmode="group", label="pct0",
                     color_discrete_map={"Male 1973": "#1F6F8B", "Female 1973": "#E07A5F", "Male 2017": "#93C5D8", "Female 2017": "#F4B9A8"})
@@ -172,7 +176,7 @@ with col6:
     fl = lp[lp["Sex"] == "Female 2017"].sort_values("lfpr")
     if fl.empty:
         fl = lp[lp["Sex"] == "Female 1973"].sort_values("lfpr")
-    chart_box(fig, f"Female participation ranged from {fl.iloc[0]['lfpr']:.1f}% ({fl.iloc[0]['Province']}) to {fl.iloc[-1]['lfpr']:.1f}% ({fl.iloc[-1]['Province']}) in {fl.iloc[0]['Sex'][-4:]}", note=WP)
+    chart_box(fig, district="Female labour force participation (%)", title=f"Female participation ranged from {fl.iloc[0]['lfpr']:.1f}% ({fl.iloc[0]['Province']}) to {fl.iloc[-1]['lfpr']:.1f}% ({fl.iloc[-1]['Province']}) in {fl.iloc[0]['Sex'][-4:]}", note=WP)
 
 # ── Row 4: unemployment by age + hours worked by sex ─────────────────────────
 section_header(4, "Unemployment and hours", "Who was unemployed; how long people worked")
@@ -188,12 +192,17 @@ with col7:
     _ug = {**{k_: v_ for k_, v_ in GRP.items()}, "35-39": "35–49", "40-44": "35–49", "45-49": "35–49", "50-54": "50+",
            "55-59": "50+", "60-64": "50+", "65-69": "50+", "70-74": "50+", "75+": "50+"}
     _u17 = act17(grp=_ug).rename(columns={"group": "age_group"}).assign(Year="2017")
-    ua = pd.concat([ua, _u17[["age_group", "unemp", "Year"]]], ignore_index=True)
+    if "unemp" in _u17:
+        ua = pd.concat([ua, _u17[["age_group", "unemp", "Year"]]], ignore_index=True)
     fig = bar_chart(ua, x="age_group", y="unemp", color="Year", barmode="group", color_discrete_map={"1973": "#E07A5F", "2017": "#E0A526"}, label="pct")
     fig.update_xaxes(categoryorder="array", categoryarray=["10–14", "15–19", "20–24", "25–34", "35–49", "50+"])
     fig.update_layout(xaxis_title="Age group", yaxis_title="Unemployment rate (%)", legend_title_text="")
-    hi = ua[ua.Year == ua.Year.max()].sort_values("unemp").iloc[-1]
-    chart_box(fig, f"Unemployment is highest among young people aged {hi['age_group']} ({hi['unemp']:.1f}% in {hi['Year']})", note=WP)
+    _hi = ua[ua.Year == ua.Year.max()].dropna(subset=["unemp"]).sort_values("unemp")
+    if len(_hi):
+        hi = _hi.iloc[-1]
+        chart_box(fig, f"Unemployment is highest among young people aged {hi['age_group']} ({hi['unemp']:.1f}% in {hi['Year']})", note=WP)
+    else:
+        chart_box(fig, "Unemployment by age", note=WP)
     st.caption("ℹ️ 2017 'seeking work' ÷ (working + seeking work), from the census usual-activity question.")
 
 with col8:
@@ -285,7 +294,7 @@ with _c2:
             _v = _pbs.value(_ind, 2017, provinces=_provs, area=_area, sex=_sx, comparable=True)
             if _v is not None:
                 _rows.append({"Activity": _lab, "Sex": _sx, "share_pct": _v})
-    _ad = pd.DataFrame(_rows)
+    _ad = pd.DataFrame(_rows, columns=["Activity", "Sex", "share_pct"])
     fig = bar_chart(_ad, x="share_pct", y="Activity", color="Sex", barmode="group", orientation="h",
                     color_discrete_map=SEX_COLORS, label="pct", height=400)
     fig.update_xaxes(title="% of population aged 10+ (2017)")

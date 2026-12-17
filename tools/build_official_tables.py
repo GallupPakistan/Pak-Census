@@ -31,6 +31,8 @@ PROV23 = {"punjab": "Punjab", "sindh": "Sindh", "kp": "Khyber Pakhtunkhwa",
 # when comparing with the 1973-1998 IPUMS samples, which do not cover FATA.
 EX_FATA_23 = {"BAJAUR", "KHYBER", "KURRAM", "MOHMAND", "NORTH WAZIRISTAN", "SOUTH WAZIRISTAN",
               "UPPER SOUTH WAZIRISTAN", "LOWER SOUTH WAZIRISTAN", "ORAKZAI"}
+# Table 1 spells one district differently from every other 2023 table.
+DIST_ALIAS_23 = {"Tando Ahyar": "Tando Allahyar"}
 AREA = {"TOTAL": "Total", "OVERALL": "Total", "RURAL": "Rural", "URBAN": "Urban"}
 SEX = {"ALL SEXES": "All", "MALE": "Male", "FEMALE": "Female"}
 
@@ -324,7 +326,7 @@ def t23(n):
         keys = [c for c in df.columns if not pd.api.types.is_numeric_dtype(df[c])]
         df = df.drop_duplicates(subset=keys, keep="first").copy()
         df["prov"] = PROV23[prov_key]
-        df["dist"] = df["name_admin_unit"].str.strip().str.title()
+        df["dist"] = df["name_admin_unit"].str.strip().str.title().replace(DIST_ALIAS_23)
         df["fata"] = df["name_admin_unit"].str.strip().str.upper().isin(EX_FATA_23)
         frames.append(df)
     return pd.concat(frames, ignore_index=True)
@@ -353,8 +355,6 @@ def build_2023():
         add(*k, "All", "pop", r.all_sexes)
         add(*k, "Male", "pop", r.male)
         add(*k, "Female", "pop", r.female)
-        if r.avg_hh_size and r.avg_hh_size > 0:
-            add(*k, "All", "households", r.all_sexes / r.avg_hh_size)
         if a == "Total":
             add(*k, "All", "area_km2", r.area_sqkm)
             add(*k, "All", "pop_prev", r.pop_2017)
@@ -470,7 +470,8 @@ def build_2023():
                 if c not in grp.columns:
                     continue
                 den = grp.at["Population", c] if "Population" in grp.index else None
-                if den is None or pd.isna(den):
+                num_ = grp.at["Literate", c]
+                if den is None or pd.isna(den) or (pd.notna(num_) and den < num_):   # missing or incomplete base
                     b = base.get((p, ds, g))
                     den = b[c] if b is not None and c in b.index else None
                 add(Y, p, ds, f, a, sx, f"litage:{g}", grp.at["Literate", c], den)
@@ -549,6 +550,9 @@ def build_2023():
             a = AREA[r.region]
             for lab, expr in spec.items():
                 add(Y, r.prov, r.dist, r.fata, a, "All", lab, expr(r), r.households)
+    # exact household counts from T22 (population / rounded average size was up to ~1% off)
+    for _, r in t23("22").iterrows():
+        add(Y, r.prov, r.dist, r.fata, AREA[r.region], "All", "households", r.households)
     housing("22", {"light_elec": lambda r: r.light_elect, "light_solar": lambda r: r.light_solar,
                    "fuel_gas": lambda r: r.fuel_gas + r.fuel_lpgcng, "fuel_wood": lambda r: r.fuel_firewood,
                    "kitchen_sep": lambda r: r.sep_kitchen})

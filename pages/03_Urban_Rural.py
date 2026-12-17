@@ -39,9 +39,11 @@ y73 = kpi_df.iloc[0]
 y98 = kpi_df.iloc[-1]
 y81 = kpi_df[kpi_df["YEAR"] == 1981].iloc[0] if 1981 in kpi_df["YEAR"].values else y98
 oflt = {**flt, "urban": "All"}  # this page ignores the Area filter
-_ou = pbs.off_count("pop", oflt, by="Area").pivot(index="Year", columns="Area", values="value")
+_ou = pbs.off_count("pop", oflt, by="Area")
+_ou = (_ou.pivot(index="Year", columns="Area", values="value") if len(_ou) else pd.DataFrame()).reindex(columns=["Rural", "Urban"]).fillna(0.0)
 _ou["urban_pct"] = 100 * _ou["Urban"] / (_ou["Urban"] + _ou["Rural"])
-o23 = _ou.loc["2023"] if "2023" in _ou.index else None
+_ou["urban_pct"] = 100 * _ou["Urban"] / (_ou["Urban"] + _ou["Rural"]).replace(0, float("nan"))
+o23 = _ou.loc["2023"] if "2023" in _ou.index else pd.Series({"Urban": float("nan"), "Rural": float("nan"), "urban_pct": float("nan")})
 c1, c2, c3, c4, c5 = st.columns(5)
 with c1:
     kpi_card("Urban Share (73→2023)", f"{y73['urban_pct']:.1f}% → {o23['urban_pct']:.1f}%", f"1998: {y98['urban_pct']:.1f}%")
@@ -83,7 +85,7 @@ with col1:
     fig.update_layout(xaxis_title="Census Year", xaxis_type="category", yaxis_title="Urban share (%)", height=380)
     slope["gain"] = slope["u23"].fillna(slope["u98"]) - slope["u73"]
     g = slope.sort_values("gain").iloc[-1]
-    chart_box(fig, f"{g['Province']} urbanized most (+{g['gain']:.1f} points, 1973 → 2023)", note=WP)
+    chart_box(fig, district="Urban share by census year (%)", title=f"{g['Province']} urbanized most (+{g['gain']:.1f} points, 1973 → 2023)", note=WP)
 
 with col2:
     yrs = kpi_df.set_index("YEAR")
@@ -236,7 +238,7 @@ with col9:
     fig = bar_chart(up, x="Year", y="urban_m", color="Province", barmode="stack", color_discrete_map=PROV_COLORS, label="M")
     fig.update_layout(xaxis_title="Census Year", yaxis_title="Urban population (Millions)", legend_title_text="")
     tops = up[up["Year"] == up["Year"].max()].sort_values("urban_m").iloc[-1]
-    chart_box(fig, f"{tops['Province']} holds the largest urban population ({tops['urban_m']:.1f}M in {tops['Year']})", note=WP)
+    chart_box(fig, district="Urban population by census year", title=f"{tops['Province']} holds the largest urban population ({tops['urban_m']:.1f}M in {tops['Year']})", note=WP)
 
 with col10:
     hs = run_query(f"""

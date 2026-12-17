@@ -13,6 +13,30 @@ W_HOUSEHOLD = "Weighted estimate · household weight (HHWT)"
 UNWEIGHTED = "Unweighted · raw sample records"
 OFFICIAL = "Official PBS census figures (published tables) — not computed from the sample"
 
+
+def _empty_fig(height: int = 360, msg: str = "No data for this selection") -> go.Figure:
+    fig = go.Figure()
+    fig.add_annotation(text=msg, x=0.5, y=0.5, xref="paper", yref="paper", showarrow=False, font=dict(size=14, color="#64748B"))
+    fig.update_layout(height=height, xaxis_visible=False, yaxis_visible=False)
+    return fig
+
+
+def _safe_chart(builder):
+    """Chart builders return an empty 'No data' figure instead of crashing when a filter (e.g. one district) leaves
+    too little data for the chart."""
+    import functools
+
+    @functools.wraps(builder)
+    def wrapper(*args, **kwargs):
+        try:
+            df = args[0] if args else kwargs.get("df")
+            if isinstance(df, pd.DataFrame) and df.empty:
+                return _empty_fig(kwargs.get("height", 360))
+            return builder(*args, **kwargs)
+        except Exception:
+            return _empty_fig(kwargs.get("height", 360))
+    return wrapper
+
 # Data-label formats. "pct" for shares/rates, "M" for millions, "num" for ratios/averages.
 _FMT = {
     "pct": ":.1f}%", "pct0": ":.0f}%", "M": ":.1f}M", "M2": ":.2f}M", "num": ":.1f}",
@@ -67,19 +91,24 @@ def fig_to_frame(fig: go.Figure) -> pd.DataFrame:
     return df
 
 
-def chart_box(fig: go.Figure, title: str, note: str = W_PERSON) -> None:
-    """Render a chart inside a bordered container with an insight title, source/weighting note and CSV download."""
+def chart_box(fig: go.Figure, title: str, note: str = W_PERSON, district: str | None = None) -> None:
+    """Render a chart inside a bordered container with an insight title and a CSV download (note kept for callers, not shown).
+    district: a neutral title used when the sidebar district filter is on, because the insight title compares provinces."""
+    if district and st.session_state.get("_district_active") and st.session_state.get("_district_banner"):
+        _b = st.session_state["_district_banner"]
+        _t = st.session_state.get("_pbs_tehsil")
+        title = f"{_b['district']}{' · ' + _t if _t else ''} district: {district}"
+    import re as _re
+    title = _re.sub(r"(?<![\w.])(nan|inf|None)%?(?!\w)", "n/a", str(title))   # missing values in an insight title
     fig.update_layout(title_text="", margin=dict(l=16, r=16, t=24, b=65))
     if not any(t.type in ("treemap", "pie") for t in fig.data):
         fig.update_xaxes(automargin=True)
         fig.update_yaxes(automargin=True)
     with st.container(border=True):
         st.markdown(f'<div class="chart-title">{title}</div>', unsafe_allow_html=True)
-        st.plotly_chart(fig, use_container_width=True, theme=None)
-        c1, c2 = st.columns([4, 1])
-        with c1:
-            src = "" if (note == OFFICIAL or note.startswith("Official PBS")) else f"{SOURCE} · "
-            st.caption(f"⚖️ {src}{note}")
+        import uuid
+        st.plotly_chart(fig, use_container_width=True, theme=None, config={"topojsonURL": "/app/static/"}, key=f"cb_{uuid.uuid4().hex}")
+        _, c2 = st.columns([4, 1])
         with c2:
             try:
                 data = fig_to_frame(fig)
@@ -109,6 +138,7 @@ def _pad_range(fig: go.Figure, values, axis: str) -> None:
         (fig.update_xaxes if axis == "x" else fig.update_yaxes)(range=[lo, hi])
 
 
+@_safe_chart
 def bar_chart(
     df: pd.DataFrame,
     x: str,
@@ -150,6 +180,7 @@ def bar_chart(
     return fig
 
 
+@_safe_chart
 def line_chart(
     df: pd.DataFrame,
     x: str,
@@ -175,6 +206,7 @@ def line_chart(
     return fig
 
 
+@_safe_chart
 def stacked_share_bar(
     df: pd.DataFrame,
     cat: str,
@@ -200,6 +232,7 @@ def stacked_share_bar(
     return fig
 
 
+@_safe_chart
 def donut_chart(
     df: pd.DataFrame,
     names: str,
@@ -217,6 +250,7 @@ def donut_chart(
     return fig
 
 
+@_safe_chart
 def population_pyramid(
     df: pd.DataFrame,
     age_col: str = "age_group",
@@ -259,6 +293,7 @@ def population_pyramid(
     return fig
 
 
+@_safe_chart
 def dumbbell_chart(
     df: pd.DataFrame,
     y_col: str,
@@ -299,6 +334,7 @@ def dumbbell_chart(
     return fig
 
 
+@_safe_chart
 def heatmap_chart(
     df: pd.DataFrame,
     x: str,
@@ -337,6 +373,7 @@ def _rings(geom: dict) -> list[list]:
     return [poly[0] for poly in geom["coordinates"]]
 
 
+@_safe_chart
 def division_map(
     df: pd.DataFrame,
     value_col: str,

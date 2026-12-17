@@ -8,6 +8,12 @@ from utils import pbs
 from ui.theme import PBS_PROV_COLORS, YEAR_COLORS, SEX_COLORS, URBAN_COLORS
 from charts.common import bar_chart, dumbbell_chart, population_pyramid, stacked_share_bar, chart_box
 
+# This page has its own selectors: the sidebar district filter does not apply here.
+st.session_state["_pbs_scope"] = None
+st.session_state["_pbs_tehsil"] = None
+st.session_state["_district_banner"] = None
+st.session_state["_district_active"] = False
+
 render_topbar(
     title="Census 2017 & 2023 (Official PBS Tables)",
     subtitle="The 6th and 7th censuses from PBS district tables — provinces, 137 districts, people and housing",

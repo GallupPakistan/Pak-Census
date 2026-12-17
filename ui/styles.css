@@ -334,3 +334,22 @@ div[data-testid="stCaptionContainer"] { color: var(--muted); }
     .topbar-logo { height: 34px; }
     .finding-stat { font-size: 1.4rem; }
 }
+
+/* ── Home page cards ─────────────────────────────────────────────── */
+.home-sec { display: flex; align-items: baseline; gap: 0.8rem; margin: 1.6rem 0 0.6rem 0;
+            border-bottom: 2px solid var(--line); padding-bottom: 0.35rem; }
+.home-sec-title { font-size: 1.2rem; font-weight: 800; color: var(--green-900); }
+.home-sec-desc { font-size: 0.85rem; color: var(--muted); }
+[class*="st-key-home_card_"] { position: relative; min-height: 190px; background: var(--card);
+                               transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease; }
+[class*="st-key-home_card_"]:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(1,65,28,0.12);
+                                     border-color: var(--green-700) !important; }
+[class*="st-key-home_card_"] div, [class*="st-key-home_card_"] [data-testid="stPageLink"] a { position: static !important; }
+[class*="st-key-home_card_"] [data-testid="stPageLink"] a::after { content: ""; position: absolute; inset: 0; z-index: 3; }
+[class*="st-key-home_card_"] [data-testid="stPageLink"] p { color: var(--green-700); font-weight: 700; font-size: 0.85rem; }
+.home-icon { font-size: 1.6rem; line-height: 1; margin-bottom: 0.4rem; }
+.home-title { font-size: 1.02rem; font-weight: 800; color: var(--ink); margin-bottom: 0.25rem; }
+.home-desc { font-size: 0.84rem; color: #334155; line-height: 1.45; min-height: 2.5rem; }
+.home-tags { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.55rem; }
+.home-tag { font-size: 0.68rem; font-weight: 700; color: var(--green-800); background: var(--green-100);
+            border-radius: 999px; padding: 0.12rem 0.55rem; }

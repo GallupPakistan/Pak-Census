@@ -1,0 +1,592 @@
+district,tehsil,province,shapeID
+Attock,Attock,Punjab,9618217B50149376018014
+Attock,Fateh Jang,Punjab,9618217B26191403236071
+Attock,Hasan Abdal,Punjab,9618217B7124878941911
+Attock,Hazro,Punjab,9618217B87894448087129
+Attock,Jand,Punjab,9618217B26860553208965
+Attock,Pindi Gheb,Punjab,9618217B75704590266710
+Bahawalnagar,Bahawalnagar,Punjab,9618217B66715726514164
+Bahawalnagar,Chishtian,Punjab,9618217B28318758204703
+Bahawalnagar,Fort Abbas,Punjab,9618217B32335001423443
+Bahawalnagar,Haroonabad,Punjab,9618217B64963445448677
+Bahawalnagar,Minchinabad,Punjab,9618217B99235874147506
+Bahawalpur,Ahmadpur East,Punjab,9618217B72387286824542
+Bahawalpur,Bahawalpur City,Punjab,9618217B65956213169788
+Bahawalpur,Bahawalpur Saddar,Punjab,9618217B62144943216166
+Bahawalpur,Hasilpur,Punjab,9618217B38710441468568
+Bahawalpur,Khairpur Tamewali,Punjab,9618217B97721699112019
+Bahawalpur,Yazman,Punjab,9618217B66821366213948
+Bhakkar,Bhakkar,Punjab,9618217B37121610639704
+Bhakkar,Darya Khan,Punjab,9618217B62767421306838
+Bhakkar,Kalur Kot,Punjab,9618217B20876188191816
+Bhakkar,Mankera,Punjab,9618217B35028785472961
+Chakwal,Chakwal,Punjab,9618217B61688476906431
+Chakwal,Choa Saidan Shah,Punjab,9618217B34165652086565
+Chakwal,Kallar Kahar,Punjab,9618217B86534483810344
+Chakwal,Lawa,Punjab,9618217B62547254689686
+Chakwal,Tala Gang,Punjab,9618217B62547254689686
+Chiniot,Bhawana,Punjab,9618217B38138021064938
+Chiniot,Chiniot,Punjab,9618217B24634136652115
+Chiniot,Lalian,Punjab,9618217B62286570878948
+Dera Ghazi Khan,Dera Ghazi Khan,Punjab,9618217B12999720718980
+Dera Ghazi Khan,Koh-E-Suleman,Punjab,9618217B85950255786241
+Dera Ghazi Khan,Kot Chhutta,Punjab,9618217B85950255786241
+Dera Ghazi Khan,Taunsa,Punjab,9618217B56078178956611
+Faisalabad,Chak Jhumra,Punjab,9618217B96433352493749
+Faisalabad,Faisalabad City,Punjab,9618217B49237159452791
+Faisalabad,Faisalabad Sadar,Punjab,9618217B20006160177590
+Faisalabad,Jaranwala,Punjab,9618217B34983463675633
+Faisalabad,Sammundri,Punjab,9618217B59102898761017
+Faisalabad,Tandlian Wala,Punjab,9618217B47443696449960
+Gujranwala,Gujranwala City,Punjab,9618217B99363720613400
+Gujranwala,Gujranwala Saddar,Punjab,9618217B3934260130404
+Gujranwala,Kamoke,Punjab,9618217B79627750692708
+Gujranwala,Nowshera Virkan,Punjab,9618217B8960364895621
+Gujranwala,Wazirabad,Punjab,9618217B81659950936026
+Gujrat,Gujrat,Punjab,9618217B61923659220021
+Gujrat,Kharian,Punjab,9618217B29572971440693
+Gujrat,Sarai Alamgir,Punjab,9618217B44942663525229
+Hafizabad,Hafizabad,Punjab,9618217B14601730863516
+Hafizabad,Pindi Bhattian,Punjab,9618217B88762426965199
+Jhang,18-Hazari,Punjab,9618217B97650349828759
+Jhang,Ahmadpur Sial,Punjab,9618217B8917693813131
+Jhang,Jhang,Punjab,9618217B12490857325853
+Jhang,Shorkot,Punjab,9618217B73902443176892
+Jhelum,Dina,Punjab,9618217B61242270997195
+Jhelum,Jhelum,Punjab,9618217B22857768344293
+Jhelum,Pind Dadan Khan,Punjab,9618217B13521614852985
+Jhelum,Sohawa,Punjab,9618217B97272924784682
+Kasur,Chunian,Punjab,9618217B67240081969707
+Kasur,Kasur,Punjab,9618217B57329099303802
+Kasur,Kot Radha Kishan,Punjab,9618217B52082409863754
+Kasur,Pattoki,Punjab,9618217B53639078484691
+Khanewal,Jahanian,Punjab,9618217B47428091720855
+Khanewal,Kabirwala,Punjab,9618217B44181858694402
+Khanewal,Khanewal,Punjab,9618217B13227622316788
+Khanewal,Mian Channu,Punjab,9618217B9822491870028
+Khushab,Khushab,Punjab,9618217B34004324628587
+Khushab,Noor Pur,Punjab,9618217B85617072134869
+Khushab,Nowshera,Punjab,
+Khushab,Quaidabad,Punjab,9618217B29615375410228
+Lahore,Lahore Cantt,Punjab,9618217B49075471599752
+Lahore,Lahore City,Punjab,9618217B65699035418342
+Lahore,Model Town,Punjab,9618217B49075471599752
+Lahore,Raiwind,Punjab,9618217B65699035418342
+Lahore,Shalimar,Punjab,9618217B49075471599752
+Layyah,Choubara,Punjab,9618217B97282778757668
+Layyah,Karor Lal Esan,Punjab,9618217B25737601938543
+Layyah,Layyah,Punjab,9618217B94010131906460
+Lodhran,Dunyapur,Punjab,9618217B46434483477845
+Lodhran,Kahror Pacca,Punjab,9618217B76392119464219
+Lodhran,Lodhran,Punjab,9618217B75337823866281
+Mandi Bahauddin,Malakwal,Punjab,9618217B9300245059383
+Mandi Bahauddin,Mandi Bahauddin,Punjab,9618217B95869385333709
+Mandi Bahauddin,Phalia,Punjab,9618217B39885459266624
+Mianwali,Isakhel,Punjab,9618217B2809625814941
+Mianwali,Mianwali,Punjab,9618217B65266278076043
+Mianwali,Piplan,Punjab,9618217B68184335330032
+Multan,Jalalpur Pirwala,Punjab,9618217B31922989657242
+Multan,Multan City,Punjab,9618217B19745651984550
+Multan,Multan Saddar,Punjab,9618217B64443475206823
+Multan,Shujabad,Punjab,9618217B57733979700194
+Muzaffargarh,Alipur,Punjab,9618217B236770974659
+Muzaffargarh,Chowk Sarwar Shaheed,Punjab,9618217B46714791587847
+Muzaffargarh,Jatoi,Punjab,9618217B43446493864836
+Muzaffargarh,Kot Addu,Punjab,9618217B46714791587847
+Muzaffargarh,Muzaffargarh,Punjab,9618217B91139491095405
+Nankana Sahib,Nankana Sahib,Punjab,9618217B3385172362302
+Nankana Sahib,Sangla Hill,Punjab,9618217B78084704916934
+Nankana Sahib,Shah Kot,Punjab,9618217B41899806031215
+Narowal,Narowal,Punjab,9618217B85928513118667
+Narowal,Shakargarh,Punjab,9618217B39920522607459
+Narowal,Zafarwal,Punjab,9618217B81306509319870
+Okara,Depalpur,Punjab,9618217B85402434096341
+Okara,Okara,Punjab,9618217B98814917393050
+Okara,Renala Khurd,Punjab,9618217B92677290558981
+Pakpattan,Arif Wala,Punjab,9618217B11984200016747
+Pakpattan,Pakpattan,Punjab,9618217B61411084403748
+Rahim Yar Khan,Khanpur,Punjab,9618217B15784467436654
+Rahim Yar Khan,Liaquat Pur,Punjab,9618217B37482241380967
+Rahim Yar Khan,Rahim Yar Khan,Punjab,9618217B89186195387307
+Rahim Yar Khan,Sadiqabad,Punjab,9618217B8498662451827
+Rajanpur,Rajanpur (De-Excluded Area),Punjab,9618217B96724689949262
+Rajanpur,Jampur,Punjab,9618217B75708704472060
+Rajanpur,Rajanpur,Punjab,9618217B96724689949262
+Rajanpur,Rojhan,Punjab,9618217B59000817640305
+Rawalpindi,Gujar Khan,Punjab,9618217B58788233354660
+Rawalpindi,Kahuta,Punjab,9618217B27271024996955
+Rawalpindi,Kallar Sayaddan,Punjab,9618217B54589023039311
+Rawalpindi,Kotli Sattian,Punjab,9618217B3680329268285
+Rawalpindi,Murree,Punjab,9618217B83104421984489
+Rawalpindi,Rawalpindi,Punjab,9618217B34841225665801
+Rawalpindi,Taxila,Punjab,9618217B28592687647846
+Sahiwal,Chichawatni,Punjab,9618217B28010935462292
+Sahiwal,Sahiwal,Punjab,9618217B88637585074135
+Sargodha,Bhalwal,Punjab,9618217B60331399748679
+Sargodha,Bhera,Punjab,9618217B25240134101987
+Sargodha,Kot Momin,Punjab,9618217B54913600718425
+Sargodha,Sahiwal,Punjab,9618217B37395969304858
+Sargodha,Sargodha,Punjab,9618217B25240134101987
+Sargodha,Shahpur,Punjab,9618217B47532492281594
+Sargodha,Sillanwali,Punjab,9618217B39999757497454
+Sheikhupura,Ferozewala,Punjab,9618217B78613038993344
+Sheikhupura,Muridke,Punjab,9618217B25351305355541
+Sheikhupura,Safdarabad,Punjab,9618217B66038883173745
+Sheikhupura,Sharak Pur,Punjab,9618217B71742610929001
+Sheikhupura,Sheikhupura,Punjab,9618217B80377872224855
+Sialkot,Daska,Punjab,9618217B49647722436552
+Sialkot,Pasrur,Punjab,9618217B59820493505708
+Sialkot,Sambrial,Punjab,9618217B70438886719057
+Sialkot,Sialkot,Punjab,9618217B70755531760277
+Toba Tek Singh,Gojra,Punjab,9618217B50459917366598
+Toba Tek Singh,Kamalia,Punjab,9618217B66803850841385
+Toba Tek Singh,Pirmahal,Punjab,9618217B66803850841385
+Toba Tek Singh,Toba Tek Singh,Punjab,9618217B75645786673360
+Vehari,Burewala,Punjab,9618217B87041756430963
+Vehari,Mailsi,Punjab,9618217B95257720392722
+Vehari,Vehari,Punjab,9618217B94265180885968
+Awaran,Awaran,Balochistan,9618217B88045410049707
+Awaran,Gishkore,Balochistan,9618217B50287416070494
+Awaran,Jhal Jao,Balochistan,9618217B69007943455910
+Awaran,Korak Jhao,Balochistan,9618217B51211868721813
+Awaran,Mashkai,Balochistan,9618217B85729493897021
+Barkhan,Barkhan,Balochistan,9618217B63340805873154
+Chagai,Chagai,Balochistan,9618217B19880164202310
+Chagai,Dalbandin,Balochistan,9618217B63356701438573
+Chagai,Nokundi,Balochistan,9618217B66554790075537
+Chagai,Taftan,Balochistan,9618217B2962159940384
+Chagai,Yak Machh,Balochistan,9618217B19880164202310
+Chaman,Chaman City,Balochistan,9618217B20502778495945
+Chaman,Chaman Saddar,Balochistan,9618217B20502778495945
+Dera Bugti,Baiker,Balochistan,9618217B34454311696398
+Dera Bugti,Dera Bugti,Balochistan,9618217B2743598749374
+Dera Bugti,Loti,Balochistan,9618217B77093701307545
+Dera Bugti,Malam,Balochistan,9618217B39169315447774
+Dera Bugti,Pir Koh,Balochistan,9618217B88157141720141
+Dera Bugti,Qadirabad,Balochistan,9618217B2654928190032
+Dera Bugti,Sangsillah,Balochistan,9618217B73869134124680
+Dera Bugti,Sui,Balochistan,9618217B39625992285529
+Duki,Duki,Balochistan,9618217B54428312139149
+Duki,Luni,Balochistan,9618217B54428312139149
+Duki,Talao,Balochistan,9618217B54428312139149
+Duki,Thal Chutyali,Balochistan,9618217B54428312139149
+Gwadar,Gwadar,Balochistan,9618217B73177395836711
+Gwadar,Jiwani,Balochistan,9618217B19586931991950
+Gwadar,Ormara,Balochistan,9618217B66549368810061
+Gwadar,Pasni,Balochistan,9618217B43513523941512
+Gwadar,Suntser,Balochistan,9618217B87381485340477
+Harnai,Harnai,Balochistan,9618217B37623205029699
+Harnai,Khoast,Balochistan,9618217B63716992539538
+Harnai,Shahrig,Balochistan,9618217B40498101001050
+Jaffarabad,Gandakha,Balochistan,9618217B10228752646001
+Jaffarabad,Jhat Pat,Balochistan,9618217B86464903653788
+Jaffarabad,Usta Muhammad,Balochistan,9618217B27708571372610
+Jhal Magsi,Gandawa,Balochistan,9618217B37966221621202
+Jhal Magsi,Jhal Magsi,Balochistan,9618217B12027487695459
+Jhal Magsi,Mirpur,Balochistan,9618217B97304875019952
+Kachhi,Balanari,Balochistan,9618217B98926737301322
+Kachhi,Bhag,Balochistan,9618217B70834513221374
+Kachhi,Dhadar,Balochistan,9618217B75567275115944
+Kachhi,Khattan,Balochistan,9618217B69236188960303
+Kachhi,Mach,Balochistan,9618217B19608108595135
+Kachhi,Sanni,Balochistan,9618217B13634250656790
+Kalat,Gazg,Balochistan,9618217B17885121566588
+Kalat,Johan,Balochistan,9618217B91467173275468
+Kalat,Kalat,Balochistan,9618217B40739671025115
+Kalat,Mangochar,Balochistan,9618217B5840923689995
+Kech,Balnigore,Balochistan,9618217B85681439003421
+Kech,Bulaida,Balochistan,9618217B70240658771261
+Kech,Dasht,Balochistan,9618217B3287750467900
+Kech,Hoshab,Balochistan,9618217B56246486806775
+Kech,Mand,Balochistan,9618217B99249207678304
+Kech,Tump,Balochistan,9618217B61046651400607
+Kech,Turbat,Balochistan,9618217B58909274091550
+Kech,Zamoran,Balochistan,9618217B31776958523982
+Kharan,Kharan,Balochistan,9618217B32253439361062
+Kharan,Patkain,Balochistan,9618217B32253439361062
+Kharan,Sar Kharan,Balochistan,9618217B32253439361062
+Kharan,Tohmulk,Balochistan,9618217B32253439361062
+Khuzdar,Aranji,Balochistan,9618217B11648805809549
+Khuzdar,Gresha,Balochistan,9618217B50718655065252
+Khuzdar,Karakh,Balochistan,9618217B33490679855375
+Khuzdar,Khuzdar,Balochistan,9618217B50718655065252
+Khuzdar,Moola,Balochistan,9618217B96635304342084
+Khuzdar,Nal,Balochistan,9618217B18272036828673
+Khuzdar,Ornach,Balochistan,9618217B12126547852790
+Khuzdar,Saroona,Balochistan,9618217B91485765143989
+Khuzdar,Wadh,Balochistan,9618217B64812990154889
+Khuzdar,Zehri,Balochistan,9618217B67299381221995
+Killa Abdullah,Dobandi,Balochistan,9618217B72411579101573
+Killa Abdullah,Gulistan,Balochistan,9618217B91592942596902
+Killa Abdullah,Killa Abdullah,Balochistan,9618217B95880920638679
+Killa Saifullah,Badini,Balochistan,9618217B47686885177942
+Killa Saifullah,Kan Mehtarzai,Balochistan,9618217B18879360320447
+Killa Saifullah,Killa Saifullah,Balochistan,9618217B75776093214178
+Killa Saifullah,Loiband,Balochistan,9618217B24347530358386
+Killa Saifullah,Muslim Bagh,Balochistan,9618217B20003920903037
+Killa Saifullah,Shinki,Balochistan,9618217B21963580528882
+Kohlu,Grisani,Balochistan,9618217B37909865693322
+Kohlu,Kahan,Balochistan,9618217B9408880403437
+Kohlu,Kohlu,Balochistan,9618217B74056988433955
+Kohlu,Mawand,Balochistan,9618217B95908919699948
+Kohlu,Tamboo,Balochistan,9618217B74056988433955
+Lasbela,Bela,Balochistan,9618217B38765345980934
+Lasbela,Dureji,Balochistan,9618217B95179806844148
+Lasbela,Gaddani,Balochistan,9618217B86858446563765
+Lasbela,Hub,Balochistan,9618217B12237594519463
+Lasbela,Kanraj,Balochistan,9618217B39521024943226
+Lasbela,Lakhra,Balochistan,9618217B70316302358035
+Lasbela,Liari,Balochistan,9618217B27175149081745
+Lasbela,Sonmiani/Winder,Balochistan,9618217B86665675475566
+Lasbela,Uthal,Balochistan,9618217B76630628026692
+Loralai,Bori,Balochistan,9618217B59230505353758
+Loralai,Mekhtar,Balochistan,9618217B55998475247860
+Mastung,Dasht,Balochistan,9618217B81095673790392
+Mastung,Khad Kocha,Balochistan,9618217B21974978317228
+Mastung,Kirdgap,Balochistan,9618217B9263701422890
+Mastung,Mastung,Balochistan,9618217B61021693970064
+Musakhel,Drug,Balochistan,9618217B62923192711527
+Musakhel,Kingri,Balochistan,9618217B65198608234722
+Musakhel,Musakhel,Balochistan,9618217B29929623589579
+Musakhel,Tiyar Essot,Balochistan,9618217B29929623589579
+Musakhel,Toisar,Balochistan,9618217B29929623589579
+Musakhel,Zimri Plaseen,Balochistan,9618217B62923192711527
+Nasirabad,Baba Kot,Balochistan,9618217B38525162570146
+Nasirabad,Chattar,Balochistan,9618217B47994085217502
+Nasirabad,Dera Murad Jamali,Balochistan,9618217B33653411601035
+Nasirabad,Landhi,Balochistan,9618217B38525162570146
+Nasirabad,Mir Hassan Khosa,Balochistan,9618217B47994085217502
+Nasirabad,Tamboo,Balochistan,9618217B3811193083348
+Nushki,Dak,Balochistan,9618217B67348092180466
+Nushki,Nushki,Balochistan,9618217B76899423597402
+Panjgur,Gichk,Balochistan,9618217B60261397495860
+Panjgur,Gowargo,Balochistan,9618217B73703267725244
+Panjgur,Jaheen Parome,Balochistan,9618217B47925299960583
+Panjgur,Kallag,Balochistan,9618217B16143636802811
+Panjgur,Panjgur,Balochistan,9618217B16143636802811
+Pishin,Barshore,Balochistan,9618217B2205255569081
+Pishin,Bostan,Balochistan,9618217B19963285871914
+Pishin,Hurram Zai,Balochistan,9618217B42200782607352
+Pishin,Karezat,Balochistan,9618217B76048857518190
+Pishin,Nana Sahib,Balochistan,9618217B76048857518190
+Pishin,Pishin,Balochistan,9618217B19963285871914
+Pishin,Saranan,Balochistan,9618217B26394123733067
+Quetta,Quetta,Balochistan,9618217B63682084587277
+Quetta,Kuchlak,Balochistan,9618217B63682084587277
+Quetta,Saddar,Balochistan,9618217B20690386240745
+Quetta,Sariab,Balochistan,9618217B63682084587277
+Quetta,Panjpai,Balochistan,9618217B59919799962574
+Sherani,Sherani,Balochistan,9618217B12512882766992
+Sibi,Kot Mandai,Balochistan,9618217B12752349345390
+Sibi,Lehri,Balochistan,9618217B18368882513354
+Sibi,Sangan,Balochistan,9618217B85158688879478
+Sibi,Sibi,Balochistan,9618217B82477184644412
+Sohbatpur,Faridabad,Balochistan,9618217B40305274039011
+Sohbatpur,Hair Din,Balochistan,9618217B40305274039011
+Sohbatpur,Manjhipur,Balochistan,9618217B40305274039011
+Sohbatpur,Panhwar,Balochistan,9618217B40305274039011
+Sohbatpur,Saeed Muhammad Kanrani,Balochistan,9618217B40305274039011
+Sohbatpur,Sohbatpur,Balochistan,9618217B40305274039011
+Surab,Dasht E Goran,Balochistan,9618217B81975811571171
+Surab,Gidder,Balochistan,9618217B81975811571171
+Surab,Shaheed Meharabad Zehri,Balochistan,9618217B81975811571171
+Surab,Surab,Balochistan,9618217B81975811571171
+Washuk,Besima,Balochistan,9618217B31193042816030
+Washuk,Mashkhel,Balochistan,9618217B35884329739488
+Washuk,Nag,Balochistan,9618217B53771355824836
+Washuk,Shahoo Garhi,Balochistan,9618217B60673558266162
+Washuk,Washuk,Balochistan,9618217B15164271077712
+Zhob,Ashwat,Balochistan,9618217B84397370421850
+Zhob,Kakar Khurasan,Balochistan,9618217B71582416911520
+Zhob,Kashatoo,Balochistan,9618217B36759225643803
+Zhob,Sambaza,Balochistan,9618217B6305227048180
+Zhob,Zhob,Balochistan,9618217B4405082245846
+Ziarat,Sinjawi,Balochistan,9618217B69401786075997
+Ziarat,Ziarat,Balochistan,9618217B66698483777033
+Badin,Badin,Sindh,9618217B42438762041425
+Badin,Golarchi (S.F.Rahu),Sindh,9618217B25857994222098
+Badin,Matli,Sindh,9618217B51119306822374
+Badin,Talhar,Sindh,9618217B40875149607138
+Badin,Tando Bago,Sindh,9618217B60721372567355
+Dadu,Dadu,Sindh,9618217B7115873754530
+Dadu,Johi,Sindh,9618217B70790113171892
+Dadu,Khairpur Nathan Shah,Sindh,9618217B45890743743061
+Dadu,Mehar,Sindh,9618217B39967878013350
+Ghotki,Daharki,Sindh,9618217B21460846200179
+Ghotki,Ghotki,Sindh,9618217B1460109099825
+Ghotki,Khangarh,Sindh,9618217B63149022343759
+Ghotki,Mirpur Mathelo,Sindh,9618217B36535563293418
+Ghotki,Ubauro,Sindh,9618217B13430994189110
+Hyderabad,Hyderabad City,Sindh,9618217B53021961386210
+Hyderabad,Hyderabad,Sindh,9618217B53021961386210
+Hyderabad,Latifabad,Sindh,9618217B85288636963898
+Hyderabad,Qasimabad,Sindh,9618217B89933783783343
+Jacobabad,Garhi Khairo,Sindh,9618217B19185229055328
+Jacobabad,Jacobabad,Sindh,9618217B94384438441971
+Jacobabad,Thul,Sindh,9618217B45730721811496
+Jamshoro,Kotri,Sindh,9618217B87538747541891
+Jamshoro,Manjhand,Sindh,9618217B57194515605983
+Jamshoro,Sehwan,Sindh,9618217B91266058223820
+Jamshoro,Thano Bula Khan,Sindh,9618217B45415360281153
+Kambar Shahdad Kot,Kambar Ali Khan,Sindh,9618217B51536377015215
+Kambar Shahdad Kot,Miro Khan,Sindh,9618217B27710866346662
+Kambar Shahdad Kot,Nasirabad,Sindh,9618217B23821866860121
+Kambar Shahdad Kot,Qubo Saeed Khan,Sindh,9618217B39832154978161
+Kambar Shahdad Kot,Shahdad Kot,Sindh,9618217B53525514114395
+Kambar Shahdad Kot,Sujawal Junejo,Sindh,9618217B35051011521012
+Kambar Shahdad Kot,Warah,Sindh,9618217B29537584943692
+Karachi Central,Gulberg,Sindh,9618217B49298824887871
+Karachi Central,Liaquatabad,Sindh,9618217B32835633358061
+Karachi Central,Nazimabad,Sindh,9618217B85691850097760
+Karachi Central,New Karachi,Sindh,9618217B94506415006873
+Karachi Central,North Nazimabad,Sindh,9618217B68715976569755
+Karachi East,Ferozabad,Sindh,9618217B68188288692229
+Karachi East,Gulshan-E-Iqbal,Sindh,9618217B80151254256120
+Karachi East,Gulzar-E-Hijri,Sindh,9618217B80151254256120
+Karachi East,Jamshed Quarters,Sindh,9618217B68188288692229
+Karachi South,Aram Bagh,Sindh,9618217B49959130600238
+Karachi South,Civil Lines,Sindh,9618217B15353511562764
+Karachi South,Garden,Sindh,9618217B49959130600238
+Karachi South,Lyari,Sindh,9618217B81972657940854
+Karachi South,Saddar,Sindh,9618217B49959130600238
+Karachi West,Manghopir,Sindh,9618217B74562422953001
+Karachi West,Mominabad,Sindh,9618217B18146394864332
+Karachi West,Orangi,Sindh,9618217B18146394864332
+Kashmore,Kandhkot,Sindh,9618217B15678878518625
+Kashmore,Kashmore,Sindh,9618217B20201553846238
+Kashmore,Tangwani,Sindh,9618217B6098151019348
+Keamari,Baldia,Sindh,9618217B71654380557394
+Keamari,Keamari,Sindh,9618217B80577698749666
+Keamari,Mauripur,Sindh,9618217B80577698749666
+Keamari,Site,Sindh,9618217B27836216786447
+Khairpur,Faiz Ganj,Sindh,9618217B41613201463126
+Khairpur,Gambat,Sindh,9618217B55753153064418
+Khairpur,Khairpur,Sindh,9618217B61566753463089
+Khairpur,Kingri,Sindh,9618217B63818850525327
+Khairpur,Kot Diji,Sindh,9618217B94972393484147
+Khairpur,Mirwah,Sindh,9618217B14625320962806
+Khairpur,Nara,Sindh,9618217B45979968015680
+Khairpur,Sobho Dero,Sindh,9618217B20409854578986
+Korangi,Korangi,Sindh,9618217B4743832450258
+Korangi,Landhi,Sindh,9618217B32801209797118
+Korangi,Model Colony,Sindh,9618217B33191916593922
+Korangi,Shah Faisal,Sindh,9618217B23633640265691
+Larkana,Bakrani,Sindh,9618217B93929930107410
+Larkana,Dokri,Sindh,9618217B45151576893474
+Larkana,Larkana,Sindh,9618217B49297858238659
+Larkana,Ratodero,Sindh,9618217B19893044532303
+Malir,Airport,Sindh,9618217B41060752255967
+Malir,Bin Qasim,Sindh,9618217B81288119698045
+Malir,Gadap,Sindh,9618217B74562422953001
+Malir,Ibrahim Hydri,Sindh,9618217B81288119698045
+Malir,Murad Memon,Sindh,9618217B3059727908268
+Malir,Shah Mureed,Sindh,9618217B74562422953001
+Matiari,Hala,Sindh,9618217B17233619866679
+Matiari,Matiari,Sindh,9618217B46709671156622
+Matiari,Saeedabad,Sindh,9618217B1054056292153
+Mirpur Khas,Digri,Sindh,9618217B41760593982752
+Mirpur Khas,Hussain Bux Mari,Sindh,9618217B93086233155793
+Mirpur Khas,Jhudo,Sindh,9618217B31440526169514
+Mirpur Khas,Kot Ghulam Muhammad,Sindh,9618217B35389385843798
+Mirpur Khas,Mirpur Khas,Sindh,9618217B77511770733400
+Mirpur Khas,Shujaabad,Sindh,9618217B77511770733400
+Mirpur Khas,Sindhri,Sindh,9618217B29212550094263
+Naushahro Feroze,Bhiria,Sindh,9618217B62868670592132
+Naushahro Feroze,Kandiaro,Sindh,9618217B6102619181419
+Naushahro Feroze,Mehrabpur,Sindh,9618217B49652450587085
+Naushahro Feroze,Moro,Sindh,9618217B49576506361166
+Naushahro Feroze,Naushahro Feroze,Sindh,9618217B86325725755711
+Sanghar,Jam Nawaz Ali,Sindh,9618217B28490473893674
+Sanghar,Khipro,Sindh,9618217B44887302893578
+Sanghar,Sanghar,Sindh,9618217B60302584409093
+Sanghar,Shahdadpur,Sindh,9618217B55526375185371
+Sanghar,Sinjhoro,Sindh,9618217B1648155290969
+Sanghar,Tando Adam,Sindh,9618217B2465642186397
+Shaheed Benazirabad,Daur,Sindh,9618217B68332779082048
+Shaheed Benazirabad,Kazi Ahmed,Sindh,9618217B90267247326285
+Shaheed Benazirabad,Nawabshah,Sindh,9618217B40348494401559
+Shaheed Benazirabad,Sakrand,Sindh,9618217B26544840461255
+Shikarpur,Garhi Yasin,Sindh,9618217B98376452500740
+Shikarpur,Khanpur,Sindh,9618217B94411658070571
+Shikarpur,Lakhi,Sindh,9618217B46900508177300
+Shikarpur,Shikarpur,Sindh,9618217B27757142897460
+Sujawal,Jati,Sindh,9618217B32691002366666
+Sujawal,Kharo Chan,Sindh,9618217B62953404341439
+Sujawal,Mirpur Bathoro,Sindh,9618217B32309047499961
+Sujawal,Shah Bunder,Sindh,9618217B34108592330182
+Sujawal,Sujawal,Sindh,9618217B63801206412538
+Sukkur,New Sukkur,Sindh,9618217B94319031866634
+Sukkur,Pano Aqil,Sindh,9618217B49534384212530
+Sukkur,Rohri,Sindh,9618217B29131954662033
+Sukkur,Salehpat,Sindh,9618217B63859663087686
+Sukkur,Sukkur City,Sindh,9618217B93488749817642
+Tando Allahyar,Chamber,Sindh,9618217B78978409820002
+Tando Allahyar,Jhando Mari,Sindh,9618217B49137359500551
+Tando Allahyar,Tando Allahyar,Sindh,9618217B32422016451775
+Tando Muhammad Khan,Bulri Shah Karim,Sindh,9618217B55492999245243
+Tando Muhammad Khan,Tando Ghulam Hyder,Sindh,9618217B32325848684143
+Tando Muhammad Khan,Tando Muhammad Khan,Sindh,9618217B84304552690327
+Tharparkar,Chachro,Sindh,9618217B62475271488005
+Tharparkar,Dahli,Sindh,9618217B62475271488005
+Tharparkar,Diplo,Sindh,9618217B1653844923858
+Tharparkar,Islamkot,Sindh,9618217B71775069847333
+Tharparkar,Kaloi,Sindh,9618217B1653844923858
+Tharparkar,Mithi,Sindh,9618217B71775069847333
+Tharparkar,Nagar Parkar,Sindh,9618217B33625885361704
+Thatta,Ghorabari,Sindh,9618217B59607324578491
+Thatta,Keti Bunder,Sindh,9618217B45821827970586
+Thatta,Mirpur Sakro,Sindh,9618217B56949362000104
+Thatta,Thatta,Sindh,9618217B1372842276225
+Umer Kot,Kunri,Sindh,9618217B8905165567728
+Umer Kot,Pithoro,Sindh,9618217B67314083220757
+Umer Kot,Samaro,Sindh,9618217B7598168398580
+Umer Kot,Umer Kot,Sindh,9618217B80289626540526
+Abbottabad,Abbottabad,Khyber Pakhtunkhwa,9618217B58090762247590
+Abbottabad,Havelian,Khyber Pakhtunkhwa,9618217B10477128024963
+Abbottabad,Lora,Khyber Pakhtunkhwa,9618217B10477128024963
+Abbottabad,Lower Tanawal,Khyber Pakhtunkhwa,9618217B58090762247590
+Bajaur,Bar Chamer Kand,Khyber Pakhtunkhwa,9618217B38361138378149
+Bajaur,Barang,Khyber Pakhtunkhwa,9618217B27103402875346
+Bajaur,Khar Bajaur,Khyber Pakhtunkhwa,9618217B31254576320005
+Bajaur,Mamund,Khyber Pakhtunkhwa,9618217B90172425710539
+Bajaur,Nawagai,Khyber Pakhtunkhwa,9618217B6749340310851
+Bajaur,Salarzai,Khyber Pakhtunkhwa,9618217B53890861075426
+Bajaur,Utman Khel,Khyber Pakhtunkhwa,9618217B58376820156413
+Bannu,Bakka Khel,Khyber Pakhtunkhwa,9618217B87633366072343
+Bannu,Bannu,Khyber Pakhtunkhwa,9618217B86252139157568
+Bannu,Domel,Khyber Pakhtunkhwa,9618217B66102957616794
+Bannu,Kakki,Khyber Pakhtunkhwa,9618217B86252139157568
+Bannu,Meryan,Khyber Pakhtunkhwa,9618217B86252139157568
+Bannu,Wazir,Khyber Pakhtunkhwa,9618217B87633366072343
+Batagram,Allai,Khyber Pakhtunkhwa,9618217B82118214800407
+Batagram,Batagram,Khyber Pakhtunkhwa,9618217B42013741972359
+Buner,Chagharzai,Khyber Pakhtunkhwa,9618217B56430132914599
+Buner,Daggar,Khyber Pakhtunkhwa,9618217B69506225279330
+Buner,Gadezai,Khyber Pakhtunkhwa,9618217B69506225279330
+Buner,Gagra,Khyber Pakhtunkhwa,9618217B56430132914599
+Buner,Khado Khel,Khyber Pakhtunkhwa,9618217B53498554126513
+Buner,Mandanr,Khyber Pakhtunkhwa,9618217B53498554126513
+Charsadda,Charsadda,Khyber Pakhtunkhwa,9618217B75469142361220
+Charsadda,Shabqadar,Khyber Pakhtunkhwa,9618217B19186468029110
+Charsadda,Tangi,Khyber Pakhtunkhwa,9618217B49069937374752
+Dera Ismail Khan,Daraban,Khyber Pakhtunkhwa,9618217B74425880095030
+Dera Ismail Khan,Dera Ismail Khan,Khyber Pakhtunkhwa,9618217B8526825785603
+Dera Ismail Khan,Drazanda,Khyber Pakhtunkhwa,9618217B12477470393515
+Dera Ismail Khan,Kulachi,Khyber Pakhtunkhwa,9618217B58016841629421
+Dera Ismail Khan,Paharpur,Khyber Pakhtunkhwa,9618217B57090337990309
+Dera Ismail Khan,Paroa,Khyber Pakhtunkhwa,9618217B16017881368538
+Hangu,Hangu,Khyber Pakhtunkhwa,9618217B72358395847423
+Hangu,Tall,Khyber Pakhtunkhwa,9618217B83339690098586
+Haripur,Ghazi,Khyber Pakhtunkhwa,9618217B18056507833425
+Haripur,Haripur,Khyber Pakhtunkhwa,9618217B53516127317768
+Haripur,Khanpur,Khyber Pakhtunkhwa,
+Karak,Banda Daud Shah,Khyber Pakhtunkhwa,9618217B86538766181056
+Karak,Karak,Khyber Pakhtunkhwa,9618217B36434785765551
+Karak,Takht-E-Nasrati,Khyber Pakhtunkhwa,9618217B28657250175694
+Khyber,Bara,Khyber Pakhtunkhwa,9618217B27388776429495
+Khyber,Jamrud,Khyber Pakhtunkhwa,9618217B97741945610446
+Khyber,Landi Kotal,Khyber Pakhtunkhwa,9618217B35987854225863
+Khyber,Mulla Gori,Khyber Pakhtunkhwa,9618217B97741945610446
+Kohat,Darra Adam Khel,Khyber Pakhtunkhwa,9618217B32901696142370
+Kohat,Gumbat,Khyber Pakhtunkhwa,9618217B37478017823501
+Kohat,Kohat,Khyber Pakhtunkhwa,9618217B37478017823501
+Kohat,Lachi,Khyber Pakhtunkhwa,9618217B45474288177233
+Kolai Palas Kohistan,Battaira,Khyber Pakhtunkhwa,9618217B98955281089867
+Kolai Palas Kohistan,Palas,Khyber Pakhtunkhwa,9618217B98955281089867
+Kurram,Central Kurram F.R,Khyber Pakhtunkhwa,9618217B69891825710142
+Kurram,Lower Kurram,Khyber Pakhtunkhwa,9618217B46030390609191
+Kurram,Upper Kurram,Khyber Pakhtunkhwa,9618217B79241141393082
+Lakki Marwat,Bettani,Khyber Pakhtunkhwa,9618217B52659197715523
+Lakki Marwat,Ghazni Khel,Khyber Pakhtunkhwa,9618217B28791527725555
+Lakki Marwat,Lakki Marwat,Khyber Pakhtunkhwa,9618217B28791527725555
+Lakki Marwat,Sarai Naurang,Khyber Pakhtunkhwa,9618217B19630672602920
+Lower Chitral,Chitral,Khyber Pakhtunkhwa,9618217B14913426707390
+Lower Chitral,Drosh,Khyber Pakhtunkhwa,9618217B14913426707390
+Lower Dir,Adenzai,Khyber Pakhtunkhwa,9618217B4451792369461
+Lower Dir,Lal Qila,Khyber Pakhtunkhwa,9618217B49164558096656
+Lower Dir,Samarbagh,Khyber Pakhtunkhwa,9618217B88301409575294
+Lower Dir,Temergara,Khyber Pakhtunkhwa,9618217B87730202746425
+Lower Kohistan,Bankand Ranolia,Khyber Pakhtunkhwa,9618217B74983796043949
+Lower Kohistan,Pattan,Khyber Pakhtunkhwa,9618217B74983796043949
+Malakand,Sam Rani Zai,Khyber Pakhtunkhwa,9618217B54248563822765
+Malakand,Swat Rani Zai,Khyber Pakhtunkhwa,9618217B91992316601631
+Mansehra,Baffa Pakhal,Khyber Pakhtunkhwa,9618217B1764376648259
+Mansehra,Balakot,Khyber Pakhtunkhwa,9618217B1796422743035
+Mansehra,Darband,Khyber Pakhtunkhwa,9618217B99515953512230
+Mansehra,Mansehra,Khyber Pakhtunkhwa,9618217B1764376648259
+Mansehra,Oghi,Khyber Pakhtunkhwa,9618217B99515953512230
+Mardan,Ghari Kapoora,Khyber Pakhtunkhwa,9618217B99815948205781
+Mardan,Katlang,Khyber Pakhtunkhwa,9618217B26511611890245
+Mardan,Mardan,Khyber Pakhtunkhwa,9618217B99815948205781
+Mardan,Rustam,Khyber Pakhtunkhwa,9618217B99815948205781
+Mardan,Takht Bhai,Khyber Pakhtunkhwa,9618217B56941601966296
+Mohmand,Ambar Utman Khel,Khyber Pakhtunkhwa,9618217B21414584218612
+Mohmand,Halim Zai,Khyber Pakhtunkhwa,9618217B16065617100671
+Mohmand,Pindiali,Khyber Pakhtunkhwa,9618217B45853598456335
+Mohmand,Prang Ghar,Khyber Pakhtunkhwa,9618217B7430750340481
+Mohmand,Safi,Khyber Pakhtunkhwa,9618217B32259055898287
+Mohmand,Upper Mohmand,Khyber Pakhtunkhwa,9618217B63558675564153
+Mohmand,Yake Ghund,Khyber Pakhtunkhwa,9618217B82493190371101
+North Waziristan,Datta Khel,Khyber Pakhtunkhwa,9618217B11986805554587
+North Waziristan,Dossali,Khyber Pakhtunkhwa,9618217B46789655633865
+North Waziristan,Gharyum,Khyber Pakhtunkhwa,9618217B50320195799158
+North Waziristan,Ghulam Khan,Khyber Pakhtunkhwa,9618217B55129572621582
+North Waziristan,Mir Ali,Khyber Pakhtunkhwa,9618217B16260546865970
+North Waziristan,Miran Shah,Khyber Pakhtunkhwa,9618217B14052675855393
+North Waziristan,Razmak,Khyber Pakhtunkhwa,9618217B43456602867297
+North Waziristan,Shewa,Khyber Pakhtunkhwa,9618217B60416920570962
+North Waziristan,Spinwam,Khyber Pakhtunkhwa,9618217B25033373041510
+Nowshera,Jehangira,Khyber Pakhtunkhwa,9618217B14540535558764
+Nowshera,Nowshera,Khyber Pakhtunkhwa,9618217B14540535558764
+Nowshera,Pabbi,Khyber Pakhtunkhwa,9618217B85805369832497
+Orakzai,Central,Khyber Pakhtunkhwa,9618217B82128272858403
+Orakzai,Ismail Zai,Khyber Pakhtunkhwa,9618217B45377904205919
+Orakzai,Lower,Khyber Pakhtunkhwa,9618217B73791785557213
+Orakzai,Upper,Khyber Pakhtunkhwa,9618217B17002531383252
+Peshawar,Badhber,Khyber Pakhtunkhwa,9618217B71604704168129
+Peshawar,Cham Kani,Khyber Pakhtunkhwa,9618217B32153440891541
+Peshawar,Hassan Khel,Khyber Pakhtunkhwa,9618217B72269656705038
+Peshawar,Mathra,Khyber Pakhtunkhwa,9618217B43929929180637
+Peshawar,Peshawar,Khyber Pakhtunkhwa,9618217B11440538053000
+Peshawar,Pishta Khara,Khyber Pakhtunkhwa,9618217B47765758459312
+Peshawar,Shah Alam,Khyber Pakhtunkhwa,9618217B43929929180637
+Shangla,Alpuri,Khyber Pakhtunkhwa,9618217B67800644266725
+Shangla,Bisham,Khyber Pakhtunkhwa,9618217B47007823281887
+Shangla,Chakisar,Khyber Pakhtunkhwa,9618217B39481930993585
+Shangla,Martung,Khyber Pakhtunkhwa,9618217B75574497464279
+Shangla,Puran,Khyber Pakhtunkhwa,9618217B85285460066544
+South Waziristan,Birmil,Khyber Pakhtunkhwa,9618217B26139173506241
+South Waziristan,Ladha,Khyber Pakhtunkhwa,9618217B16932570993763
+South Waziristan,Makin,Khyber Pakhtunkhwa,9618217B3793228482505
+South Waziristan,Sararogha,Khyber Pakhtunkhwa,9618217B61234163758742
+South Waziristan,Serwekai,Khyber Pakhtunkhwa,9618217B82679427642430
+South Waziristan,Shaktoi,Khyber Pakhtunkhwa,9618217B16932570993763
+South Waziristan,Tiarza,Khyber Pakhtunkhwa,9618217B34807773497614
+South Waziristan,Toi Khulla,Khyber Pakhtunkhwa,9618217B6011346458997
+South Waziristan,Wana,Khyber Pakhtunkhwa,9618217B60532697515425
+Swabi,Lahor,Khyber Pakhtunkhwa,9618217B21660428778225
+Swabi,Razar,Khyber Pakhtunkhwa,9618217B51199303566894
+Swabi,Swabi,Khyber Pakhtunkhwa,9618217B86482218713484
+Swabi,Topi,Khyber Pakhtunkhwa,9618217B62060167615722
+Swat,Babuzai,Khyber Pakhtunkhwa,9618217B96227356091196
+Swat,Barikot,Khyber Pakhtunkhwa,9618217B68002200879702
+Swat,Behrain,Khyber Pakhtunkhwa,9618217B66331326355874
+Swat,Charbagh,Khyber Pakhtunkhwa,9618217B24557098667068
+Swat,Kabal,Khyber Pakhtunkhwa,9618217B36757297695869
+Swat,Khawazakhela,Khyber Pakhtunkhwa,9618217B23020330942802
+Swat,Matta,Khyber Pakhtunkhwa,9618217B40124352215218
+Tank,Jandola,Khyber Pakhtunkhwa,9618217B51909263256707
+Tank,Tank,Khyber Pakhtunkhwa,9618217B89518197918808
+Torghar,Daur Mera,Khyber Pakhtunkhwa,9618217B27486600301498
+Torghar,Judba,Khyber Pakhtunkhwa,9618217B27486600301498
+Torghar,Khander,Khyber Pakhtunkhwa,9618217B27486600301498
+Upper Chitral,Mastuj,Khyber Pakhtunkhwa,9618217B15142704211186
+Upper Dir,Dir,Khyber Pakhtunkhwa,9618217B75611380767926
+Upper Dir,Larjum,Khyber Pakhtunkhwa,9618217B75611380767926
+Upper Dir,Sharingal,Khyber Pakhtunkhwa,9618217B41054895723693
+Upper Dir,Wari,Khyber Pakhtunkhwa,9618217B67850657595713
+Upper Kohistan,Dassu,Khyber Pakhtunkhwa,9618217B96945867102806
+Upper Kohistan,Harban Bhasha,Khyber Pakhtunkhwa,9618217B96945867102806
+Upper Kohistan,Kandia,Khyber Pakhtunkhwa,9618217B42691934354201
+Upper Kohistan,Seo,Khyber Pakhtunkhwa,9618217B96945867102806
+Islamabad,Islamabad,Islamabad,9618217B77065930061668

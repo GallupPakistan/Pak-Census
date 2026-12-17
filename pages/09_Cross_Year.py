@@ -17,6 +17,17 @@ render_topbar(
     title="Cross-Year Comparison (1973–2023)",
     subtitle="Indicator scorecard and the size of change between censuses: 1973, 1981, 1998 (sample) and 2017, 2023 (official PBS)",
 )
+from utils import districts as _dsel
+if st.session_state.get("_pbs_tehsil"):
+    st.info(f"This page compares censuses from 1973 to 2023, so it uses the whole district, not tehsil "
+            f"{st.session_state['_pbs_tehsil']} (tehsil figures exist for 2023 only).")
+    st.session_state["_pbs_tehsil"] = None
+_ds = _dsel.selected() if st.session_state.get("_district_active", True) else None
+if _ds and not {1973, 1998} <= set(_ds["years"]):
+    st.info(f"This page measures every change from 1973 through 1998 to 2023. **{_ds['district']}** has sample data only for "
+            f"{', '.join(str(y) for y in _ds['years'])}, so it cannot be shown here. Open the **District Trends** page for "
+            "this district, or pick a district that existed in both 1973 and 1998.")
+    st.stop()
 year_filter_note("ignored", "this page measures change between censuses, so it always uses every census year (1973–2023).")
 flt = get_filter_clauses(use_year=False)
 kpi_df = run_query(f"""
@@ -31,22 +42,31 @@ kpi_df = run_query(f"""
 if kpi_df.empty:
     st.warning("No data matches the current sidebar filters.")
     st.stop()
+def _first(df, col="value"):
+    return df[col].iloc[0] if len(df) else float("nan")
+
+
 _orows = []
 for _y in ("2017", "2023"):
     _a = pbs.off_composition("age5:", flt, years=(int(_y),))
     _ma = (_a["value"] * _a["cat"].map(MID)).sum() / _a["value"].sum() if len(_a) else float("nan")
     _orows.append({"YEAR": int(_y),
                    "pop_m": pbs.off_count("pop", flt, years=(int(_y),))["value"].sum(),
-                   "urban_pct": pbs.off_basic("urban_pct", flt, years=(int(_y),))["value"].iloc[0],
-                   "lit_pct": pbs.off_rate("lit10", flt, years=(int(_y),))["value"].iloc[0],
-                   "sex_ratio": pbs.off_basic("sex_ratio", flt, years=(int(_y),))["value"].iloc[0],
+                   "urban_pct": _first(pbs.off_basic("urban_pct", flt, years=(int(_y),))),
+                   "lit_pct": _first(pbs.off_rate("lit10", flt, years=(int(_y),))),
+                   "sex_ratio": _first(pbs.off_basic("sex_ratio", flt, years=(int(_y),))),
                    "mean_age": _ma})
 kpi_df = pd.concat([kpi_df, pd.DataFrame(_orows)], ignore_index=True)
-y73 = kpi_df.iloc[0]
-y23 = kpi_df[kpi_df["YEAR"] == 2023].iloc[0]
-y17 = kpi_df[kpi_df["YEAR"] == 2017].iloc[0]
-y81 = kpi_df[kpi_df["YEAR"] == 1981].iloc[0] if 1981 in kpi_df["YEAR"].values else y73
-y98 = kpi_df[kpi_df["YEAR"] == 1998].iloc[0]
+def _yr(y):
+    r = kpi_df[kpi_df["YEAR"] == y]
+    return r.iloc[0] if len(r) else pd.Series(float("nan"), index=kpi_df.columns)
+
+
+y73 = _yr(1973)
+y23 = _yr(2023)
+y17 = _yr(2017)
+y81 = _yr(1981)
+y98 = _yr(1998)
 st.subheader("Indicator Scorecard (1973 → 2023)")
 rows = [
     ("Population (Millions)", "pop_m", 1, lambda a, b: f"+{100*(b-a)/max(a, 0.1):.0f}%"),
@@ -62,8 +82,7 @@ score = pd.DataFrame([{
     "Trend": [y73[c], y81[c], y98[c], y17[c], y23[c]],
 } for name, c, d, f in rows])
 st.dataframe(score, column_config={"Trend": st.column_config.LineChartColumn("Trend (1973–2023)")}, use_container_width=True, hide_index=True)
-st.caption("⚖️ 1973–1998: Gallup Pakistan analysis of IPUMS-International census microdata, weighted (PERWT). 2017 & 2023: official PBS "
-           "census tables for the same territory (Islamabad in Punjab, ex-FATA excluded); 2017/2023 mean age estimated from 5-year groups.")
+st.caption("2017 & 2023 cover the same territory as the sample (Islamabad in Punjab, ex-FATA excluded); 2017/2023 mean age estimated from 5-year groups.")
 warning_banner("⚠️ Trend caution: compared with official census tables, the 1981 sample <b>understates</b> literacy (23.3% vs official 26.2%) and the 1973 sample <b>overstates</b> it (26.7% vs 21.7% in the 1972 census). Officially, literacy rose steadily 21.7% → 26.2% → 43.9%. The 1998 sample matches the official figure (43.8% vs 43.9%). See the <i>Then &amp; Now</i> page.")
 prov = run_query(f"""
     SELECT YEAR, GEOLEV1,
@@ -158,7 +177,7 @@ with col3:
     fig.update_layout(xaxis_title="", yaxis_title="Average annual growth (%)", legend_title_text="")
     pv = gr.pivot(index="Province", columns="Period", values="Growth (% p.a.)")
     up = int((pv["2017–2023"] > pv["1998–2017"]).sum()) if {"2017–2023", "1998–2017"} <= set(pv.columns) else 0
-    chart_box(fig, f"Growth sped up again after 2017 in {up} of {len(pv)} provinces", note=WP)
+    chart_box(fig, district="Annual population growth between censuses (%)", title=f"Growth sped up again after 2017 in {up} of {len(pv)} provinces", note=WP)
 with col4:
     from charts.common import division_areas
     ar = pd.Series(division_areas())
@@ -174,7 +193,7 @@ with col4:
                     color_discrete_map={"1973": "#B8C2CC", "1998": "#0B5D3B", "2023": "#B45309"})
     fig.update_layout(xaxis_title="", yaxis_title="Population density (people per km²)", legend_title_text="")
     top = dens[dens["Year"] == dens["Year"].max()].sort_values("People / km²").iloc[-1]
-    chart_box(fig, f"{top['Province']} is the most densely settled province: {top['People / km²']:.0f} people per km² in {top['Year']}", note=WP)
+    chart_box(fig, district="People per km² by census year", title=f"{top['Province']} is the most densely settled province: {top['People / km²']:.0f} people per km² in {top['Year']}", note=WP)
     st.caption("Areas are approximate (from division boundaries; excludes FATA, GB, AJK).")
 # ── Row 3: literacy gender gap by province + change in province share ────────
 section_header(3, "Gender gap and population shares", "Male–female literacy gap; shifts in each province's share")
@@ -196,7 +215,7 @@ with col5:
     fig.update_layout(xaxis_title="", yaxis_title="Male − female literacy (pts)", legend_title_text="")
     pv = gg.pivot(index="Province", columns="Year", values="gap")
     nar = int((pv["2023"] < pv["1998"]).sum()) if {"2023", "1998"} <= set(pv.columns) else 0
-    chart_box(fig, f"The male–female literacy gap narrowed between 1998 and 2023 in {nar} of {len(pv)} provinces", note=WP)
+    chart_box(fig, district="Male–female literacy gap by census year (points)", title=f"The male–female literacy gap narrowed between 1998 and 2023 in {nar} of {len(pv)} provinces", note=WP)
 with col6:
     sh = []
     for yr in (1973, 1998, 2023):
@@ -212,7 +231,7 @@ with col6:
                         color_discrete_map={"1973–1998": "#0B5D3B", "1998–2023": "#B45309"})
         fig.update_layout(xaxis_title="", yaxis_title="Change in national share (pts)", legend_title_text="")
         gain = _sd[_sd.Period == "1998–2023"].sort_values("v").iloc[-1]
-        chart_box(fig, f"{gain['Province']} gained the most population share since 1998 ({gain['v']:+.1f} pts by 2023)", note=WP)
+        chart_box(fig, district="Change in population share", title=f"{gain['Province']} gained the most population share since 1998 ({gain['v']:+.1f} pts by 2023)", note=WP)
 # ── Row 4: never-married change by age & sex + population added by age band ──
 section_header(4, "Shifts in marriage and age", "Who stayed single; which age groups added most people")
 col7, col8 = st.columns(2)
@@ -281,6 +300,7 @@ col9, col10 = st.columns(2)
 with col9:
     _md = pd.concat([delta("matric_m").rename("v").reset_index().assign(Period="1973–1998"),
                      delta("matric_m", 1998, 2017).rename("v").reset_index().assign(Period="1998–2017")], ignore_index=True)
+    _md = _md.iloc[:, [0, -2, -1]] if _md.shape[1] >= 3 else pd.DataFrame(columns=["Province", "v", "Period"])
     _md.columns = ["Province", "v", "Period"]
     fig = bar_chart(_md, x="Province", y="v", color="Period", barmode="group", label="M2", height=360,
                     color_discrete_map={"1973–1998": "#0B5D3B", "1998–2017": "#E0A526"})

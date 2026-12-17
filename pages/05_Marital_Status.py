@@ -114,7 +114,7 @@ with col3:
             t += f"; it rose slightly in {ch.index[-1]}"
     else:
         t = "Married share of adults (15+, %) by province"
-    chart_box(fig, t, note=WP)
+    chart_box(fig, district="Married share (15+) by census year (%)", title=t, note=WP)
 
 with col4:
     wd = run_query(f"""

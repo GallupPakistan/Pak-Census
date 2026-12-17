@@ -56,6 +56,12 @@ def get_filter_clauses(
     elif use_province and not sel_provs:
         clauses.append("1 = 0")
 
+    from utils import districts
+    sel_dist = districts.selected() if st.session_state.get("_district_active", True) else None
+    if use_province and sel_dist:
+        # a district created after 1998 has no sample data at all
+        clauses.append(f"DISTPK = {int(sel_dist['distpk'])}" if sel_dist.get("sample") else "1 = 0")
+
     if use_urban and sel_urban != "All" and sel_urban in URBAN_INV:
         clauses.append(f"URBAN = {URBAN_INV[sel_urban]}")
 
@@ -69,5 +75,6 @@ def get_filter_clauses(
         "page_years": page_years,
         "provinces": sel_provs,
         "urban": sel_urban,
+        "district": sel_dist["district"] if sel_dist else None,
         "snap_label": (str(selected_years[0]) if len(selected_years) == 1 else "All Years"),
     }

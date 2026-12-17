@@ -70,8 +70,55 @@ def available() -> bool:
     return os.path.exists(PATH)
 
 
+TEHSIL_PATH = os.path.join(os.path.dirname(PATH), "pbs_2023_tehsil.parquet")
+
+
+@st.cache_data(show_spinner=False)
+def load_tehsil() -> pd.DataFrame:
+    """2023 census by tehsil (tools/build_tehsil_2023.py). Rows with tehsil = None are district-only tables."""
+    return pd.read_parquet(TEHSIL_PATH) if os.path.exists(TEHSIL_PATH) else pd.DataFrame()
+
+
+def tehsils(district: str) -> list[str]:
+    t = load_tehsil()
+    if t.empty:
+        return []
+    return sorted(t[(t.district == district) & t.tehsil.notna()].tehsil.unique())
+
+
+def scope_tehsil() -> str | None:
+    """Tehsil picked in the sidebar (2023 only), set in app.py."""
+    return st.session_state.get("_pbs_tehsil")
+
+
+@st.cache_data(show_spinner=False)
+def _tehsil_frame(district: str, tehsil: str) -> pd.DataFrame:
+    """The district table's shape, but 2023 values for one tehsil. Indicators PBS publishes only by district
+    (five-year age groups, marital status, relationship to head) keep the district's 2023 values."""
+    t = load_tehsil()
+    t = t[(t.district == district) & (t.tehsil == tehsil)].drop(columns=["tehsil", "unit"])
+    d = load()
+    d = d[(d.year == 2023) & (d.district == district) & ~d.indicator.isin(set(t.indicator))]
+    return pd.concat([t, d], ignore_index=True)
+
+
+def _base() -> pd.DataFrame:
+    """Data behind every official helper: the district table, or one tehsil when the sidebar picks one."""
+    if scope_tehsil() and scope_district():
+        return _tehsil_frame(scope_district(), scope_tehsil())
+    return load()
+
+
+def scope_district() -> str | None:
+    """PBS district picked in the sidebar, for the sidebar-driven pages only (set in app.py). '' = an old district
+    with no 2017/2023 equivalent, so official rows are hidden rather than showing all of Pakistan."""
+    return st.session_state.get("_pbs_scope")
+
+
 def _subset(ind: str, years=YEARS, provinces=None, area="Total", sex="All", comparable=False, district=None):
-    df = load()
+    df = _base() if district is None else load()
+    if district is None and scope_district() is not None:
+        district = scope_district() or "__none__"
     d = df[(df.indicator == ind) & (df.year.isin(years)) & (df.area == area) & (df.sex == sex)]
     if provinces:
         d = d[d.province.isin(provinces)]
@@ -215,12 +262,14 @@ def division_map() -> dict:
 
 def _frame(ind_or_prefix: str, flt, sex="All", area=None, years=YEARS, prefix=False) -> pd.DataFrame:
     provs, area = _flt_args(flt, area)
-    df = load()
+    df = _base()
     if prefix:
         d = df[df.indicator.str.startswith(ind_or_prefix)]
     else:
         d = df[df.indicator == ind_or_prefix]
     d = d[d.year.isin(years) & (d.area == area) & ~d.ex_fata]
+    if scope_district() is not None:
+        d = d[d.district == (scope_district() or "__none__")]
     if sex is not None:
         d = d[d.sex == sex]
     if provs:
@@ -322,6 +371,11 @@ def off_basic(col: str, flt=None, by: str | None = None, years=YEARS) -> pd.Data
 
 
 def _basic_value(col, y, provs, area):
+    v = _basic_value_raw(col, y, provs, area)
+    return float("nan") if v is None else v
+
+
+def _basic_value_raw(col, y, provs, area):
     if col == "sex_ratio":
         return sex_ratio(y, provs, area)
     if col == "urban_pct":
