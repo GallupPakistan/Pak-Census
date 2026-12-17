@@ -91,6 +91,14 @@ def fig_to_frame(fig: go.Figure) -> pd.DataFrame:
     return df
 
 
+# Plotly maps always fetch a base-map file (world_110m.json) even when the base map is hidden. An empty one is passed
+# inline as a data: URL (the "#" turns the file name Plotly appends into a fragment), so no server path or CDN is needed.
+import urllib.parse as _up
+_TOPO_URL = "data:application/json," + _up.quote('{"type":"Topology","objects":{' + ",".join(
+    f'"{k}":{{"type":"GeometryCollection","geometries":[]}}' for k in
+    ["coastlines", "land", "ocean", "lakes", "rivers", "countries", "subunits"]) + '},"arcs":[]}') + "#"
+
+
 def chart_box(fig: go.Figure, title: str, note: str = W_PERSON, district: str | None = None) -> None:
     """Render a chart inside a bordered container with an insight title and a CSV download (note kept for callers, not shown).
     district: a neutral title used when the sidebar district filter is on, because the insight title compares provinces."""
@@ -107,7 +115,7 @@ def chart_box(fig: go.Figure, title: str, note: str = W_PERSON, district: str | 
     with st.container(border=True):
         st.markdown(f'<div class="chart-title">{title}</div>', unsafe_allow_html=True)
         import uuid
-        st.plotly_chart(fig, use_container_width=True, theme=None, config={"topojsonURL": "/app/static/"}, key=f"cb_{uuid.uuid4().hex}")
+        st.plotly_chart(fig, use_container_width=True, theme=None, config={"topojsonURL": _TOPO_URL}, key=f"cb_{uuid.uuid4().hex}")
         _, c2 = st.columns([4, 1])
         with c2:
             try:
