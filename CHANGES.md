@@ -328,3 +328,10 @@ The official 2017 and 2023 census figures now appear inside the existing charts 
   lowest level the page covers (national, province, district or tehsil). Click anywhere on a card to open the page.
   Sidebar filters carry over to the page opened.
 - Executive Summary is no longer the default page; its address is now `/Executive_Summary`.
+
+## Round 17 — map fix for Streamlit Cloud
+
+- Maps were blank on the live site: Streamlit Cloud serves static files under `/~/+/app/static/`, so the empty base-map
+  file at `/app/static/world_110m.json` was not found and Plotly stopped drawing. The empty base map is now passed
+  inline as a data: URL (`charts/common.py`), so maps need no static file, no server path and no CDN.
+  `static/` and `enableStaticServing` are removed.
