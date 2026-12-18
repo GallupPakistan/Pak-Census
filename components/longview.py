@@ -1,7 +1,7 @@
-"""'Long view' charts: 1973-1998 IPUMS sample estimates joined with official PBS 2017 & 2023 figures.
+"""'Long view' charts: 1973-1998 census sample estimates joined with official PBS 2017 & 2023 figures.
 
 Both halves follow the sidebar's province and urban/rural filters. The PBS half is restricted to the
-same territory as the IPUMS samples (Islamabad counted in Punjab; ex-FATA districts excluded), so the
+same territory as the census samples (Islamabad counted in Punjab; ex-FATA districts excluded), so the
 line is as like-for-like as published tables allow. Definitions still differ between censuses; each
 chart's caveat says where.
 """
@@ -45,7 +45,7 @@ def long_view_figure(df: pd.DataFrame, fmt: str = "pct", y_title: str = "", heig
         fig.add_annotation(x=present.index("1998") + 0.5, y=1.07, yref="paper", xanchor="left", showarrow=False,
                            text="◆ official PBS tables", font=dict(size=10, color="#8A6D1D"))
         fig.add_annotation(x=present.index("1998") + 0.5, y=1.07, yref="paper", xanchor="right", showarrow=False,
-                           text="● IPUMS sample (weighted) ", font=dict(size=10, color="#64748B"))
+                           text="● census sample (weighted) ", font=dict(size=10, color="#64748B"))
     fig.update_xaxes(type="category", categoryorder="array", categoryarray=present, title=None)
     fig.update_yaxes(title=y_title, rangemode="tozero")
     fig.update_layout(height=height, legend=dict(orientation="h", yanchor="top", y=-0.15, xanchor="center", x=0.5),

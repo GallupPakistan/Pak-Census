@@ -264,7 +264,7 @@ with _c1:
          "sql": "CASE WHEN MAX(PERNUM) > 1 THEN SUM(PERWT) / NULLIF(SUM(CASE WHEN PERNUM = 1 THEN HHWT ELSE 0 END), 0) END",
          "pbs": _pbs.hh_size},
     ], _flt_all, lambda d: (f"Household size: " + "{:.1f}".format(first_last(d, "Persons per household")[0]) + " in " + first_last(d, "Persons per household")[2] + " → " + "{:.1f}".format(first_last(d, "Persons per household")[1]) + " in " + first_last(d, "Persons per household")[3]) if first_last(d, "Persons per household")[0] is not None else "Household size", fmt="num", y_title="Persons per household",
-       caveat="1981 has no household grouping in IPUMS, so it is skipped.")
+       caveat="1981 has no household grouping in the sample, so it is skipped.")
 with _c2:
     long_view([
         {"name": "Spouse of head (all ages)", "sql": _rate("RELATE = 2", "RELATE IN (1, 2, 3, 4, 5, 6)"), "pbs": "relhh:Spouse"},

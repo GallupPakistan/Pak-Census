@@ -89,7 +89,7 @@ if OFFICIAL_MODE:
     _d["Division"] = _d["GEOLEV2"].map(DIVISION_LABELS)
     div = _d
 NOTE_S = (pbs.NOTE + " · same territory as the sample · Matric+ from 2017 (not published for 2023); "
-          "'piped water' = tap water as main source; districts grouped into the 12 IPUMS divisions") if OFFICIAL_MODE \
+          "'piped water' = tap water as main source; districts grouped into the 12 harmonized divisions") if OFFICIAL_MODE \
     else "Weighted estimate · PERWT (persons) and HHWT (households)"
 for d in (prov, div):
     d["Development score"] = d[SCORE_COLS].mean(axis=1)

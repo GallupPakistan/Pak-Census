@@ -3,9 +3,9 @@
 2017 and 2023 values not in the original sources are recomputed from PBS district tables (see utils/pbs.py,
 tools/build_official_tables.py); they reproduce PBS's published totals (population, literacy) exactly.
 
-Used for (1) benchmarking the IPUMS sample estimates and (2) the "Then & Now" view (2017, 2023).
+Used for (1) benchmarking the census sample estimates and (2) the "Then & Now" view (2017, 2023).
 Every figure carries a source key; see SOURCES. Coverage notes:
-- 1972/1981/1998 national totals include FATA; this dashboard's IPUMS sample excludes FATA, GB and AJK.
+- 1972/1981/1998 national totals include FATA; this dashboard's census sample excludes FATA, GB and AJK.
 - 2017/2023 exclude AJK and GB; FATA is merged into Khyber Pakhtunkhwa from 2017 onwards.
 - Literacy = population aged 10+ able to read and write (PBS definition).
 """
@@ -84,13 +84,6 @@ FACTS_2023 = dict(
     solar_light_pct=7.74, no_toilet_pct=12.86, pakka_pct=67.0,   # pbs23house
     urban_growth=3.67, rural_growth=1.88,                        # pbs23t1
 )
-
-IPUMS_CITATION = (
-    "Steven Ruggles, Lara Cleveland, Rodrigo Lovatón Dávila, Sula Sarkar, Matthew Sobek, Derek Burk, Dan Ehrlich, "
-    "Quinn Heimann, Jane Lee, Nate Merrill. Integrated Public Use Microdata Series, International: Version 7.6 [dataset]. "
-    "Minneapolis, MN: IPUMS, 2025. https://doi.org/10.18128/D020.V7.6"
-)
-
 
 def source_line(*keys: str) -> str:
     return " · ".join(f"[{SOURCES[k][0]}]({SOURCES[k][1]})" for k in keys if k in SOURCES)

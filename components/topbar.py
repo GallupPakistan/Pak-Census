@@ -35,7 +35,7 @@ _CENSUS_SVG = (
 def render_topbar(
     title: str = "Pakistan Census Dashboard",
     subtitle: str = "Harmonized Population & Housing Microdata across 1973, 1981 & 1998",
-    eyebrow: str = "GALLUP PAKISTAN • CENSUS MICRODATA ANALYSIS (IPUMS-INTERNATIONAL)",
+    eyebrow: str = "GALLUP PAKISTAN • CENSUS MICRODATA ANALYSIS",
     compact: bool = True,
     chips: list[str] | None = None,
     foot: str | None = None,

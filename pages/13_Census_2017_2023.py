@@ -39,7 +39,7 @@ if not pbs.available():
 
 st.markdown(
     '<div class="filter-note"><b>Filters on this page:</b> use the selectors below. The sidebar filters apply to the '
-    'IPUMS sample pages (1973–1998); this page shows the official 2017 and 2023 census tables, which have no microdata.</div>',
+    'Sample pages (1973–1998); this page shows the official 2017 and 2023 census tables, which have no microdata.</div>',
     unsafe_allow_html=True,
 )
 f1, f2, f3 = st.columns([2, 1, 1])
@@ -371,7 +371,7 @@ else:
                            file_name=f"pbs_districts_{dyear}.csv", mime="text/csv", key="pbs_dist_dl")
 
 caveat_banner(
-    "<b>About these figures:</b> official PBS census tables (published aggregates), not the IPUMS sample. "
+    "<b>About these figures:</b> official PBS census tables (published aggregates), not the census sample. "
     "2017 and 2023 cover the four provinces and Islamabad (FATA merged into KP); AJK and Gilgit-Baltistan are not included. "
     "Indicators are recomputed from district counts, so national and provincial totals match PBS "
     "(population 207.68m in 2017 and 241.49m in 2023; literacy 58.92% and 60.65%). "

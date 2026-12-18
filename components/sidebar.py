@@ -45,7 +45,7 @@ def render_sidebar_filters() -> None:
             "District",
             opts,
             key="filter_district",
-            help="Every chart on the IPUMS pages shows only this district (1973–1998), and the 2017/2023 bars "
+            help="Every chart on the sample pages shows only this district (1973–1998), and the 2017/2023 bars "
                  "show the PBS district with the same name. Census years with data are in brackets.",
         )
         sel = districts.selected()

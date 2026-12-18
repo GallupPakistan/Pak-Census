@@ -87,7 +87,7 @@ for _y in ("2017", "2023"):
     div = div.merge(_p, on="GEOLEV2", how="left")
 geo_pick = st.radio("Division charts below show", [f"{snap_lbl} (census sample)", "2017 (official PBS)", "2023 (official PBS)"],
                     horizontal=True, key="geo_year",
-                    help="2017 and 2023 group PBS district tables into the same 12 IPUMS divisions.")
+                    help="2017 and 2023 group PBS district tables into the same 12 harmonized divisions.")
 OFFICIAL_YEAR = geo_pick[:4] if "official" in geo_pick else None
 NOTE_DIV = W_PERSON
 if OFFICIAL_YEAR:
@@ -98,7 +98,7 @@ if OFFICIAL_YEAR:
     div["growth_pa_off"] = div["GEOLEV2"].map(_o["growth_pa"])
     div["density"] = div["pop_m"] * 1e6 / div["area_km2"]
     snap_lbl = OFFICIAL_YEAR
-    NOTE_DIV = _pbs0.NOTE + " · districts grouped into the 12 IPUMS divisions"
+    NOTE_DIV = _pbs0.NOTE + " · districts grouped into the 12 harmonized divisions"
 
 big = div.sort_values("p98", ascending=False).iloc[0]
 big23 = div.sort_values("p23", ascending=False).iloc[0] if div["p23"].notna().any() else big
@@ -236,7 +236,7 @@ st.caption("1973–1998: weighted estimates (PERWT); 1981 division totals rely o
            "totals grouped into the same divisions (ex-FATA excluded). Division areas are approximate.")
 
 caveat_banner(
-    "<b>Geographic Coverage:</b> IPUMS harmonizes the 12 divisions so boundaries are consistent across 1973, 1981 and 1998. "
+    "<b>Geographic Coverage:</b> The 12 divisions are harmonized so boundaries are consistent across 1973, 1981 and 1998. "
     "FATA, Gilgit-Baltistan, and AJK are excluded; Islamabad is merged into Punjab (Rawalpindi & Islamabad division)."
 )
 
@@ -256,7 +256,7 @@ with _c1:
         {"name": lab, "sql": f"SUM(CASE WHEN GEOLEV1 = {code} THEN PERWT ELSE 0 END) / 1e6",
          "pbs": _pbs.pop_m_for(_pbs.IPUMS_TO_PBS[lab])} for lab, code in _PMAP.items()
     ], _flt_np, "Population by province, 1973 → 2023 (millions)", fmt="M", y_title="Million people", colors=PROV_COLORS,
-       caveat="KP excludes ex-FATA districts in 2017/2023 to match the IPUMS territory; this chart ignores the sidebar province filter.")
+       caveat="KP excludes ex-FATA districts in 2017/2023 to match the sample territory; this chart ignores the sidebar province filter.")
 with _c2:
     long_view([
         {"name": lab, "sql": _rate("LIT = 2", _LIT10 + f" AND GEOLEV1 = {code}"),

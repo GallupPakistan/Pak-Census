@@ -328,7 +328,7 @@ worst = ppr.sort_values("ppr").iloc[-1]
 chart_box(fig, district="Persons per room, urban and rural", title=f"Crowding was highest in {worst['Area'].lower()} {worst['Province']} ({worst['ppr']:.1f} persons per room)", note=W)
 
 st.caption("ROOMS is top-coded at 6, so persons per room is slightly overstated for the largest dwellings. "
-           "Code labels follow IPUMS-International harmonized categories. Crowding and the core-services count need "
+           "Code labels follow harmonized census categories. Crowding and the core-services count need "
            "household records, so they are shown for 1998 only.")
 
 

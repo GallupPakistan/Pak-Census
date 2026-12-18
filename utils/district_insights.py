@@ -1,4 +1,4 @@
-"""District-level findings: 1998 (IPUMS sample, by DISTPK) vs 2023 (PBS tables), and the spread between districts
+"""District-level findings: 1998 (census sample, by DISTPK) vs 2023 (PBS tables), and the spread between districts
 1973–2023. Districts are paired by name (pbs_district); boundaries can differ, so results are indicative."""
 
 import os
@@ -80,7 +80,7 @@ def spread(label: str) -> pd.DataFrame:
         rows.append({"Year": str(y), "Districts": len(r), "Mean": r.mean(), "Std dev": r.std(),
                      "Lowest": r.min(), "Lowest district": r.idxmin(), "Highest": r.max(), "Highest district": r.idxmax(),
                      "Gap (highest − lowest)": r.max() - r.min(),
-                     "Source": "IPUMS sample" if y < 2000 else "PBS tables"})
+                     "Source": "census sample" if y < 2000 else "PBS tables"})
     return pd.DataFrame(rows)
 
 

@@ -13,7 +13,7 @@ from charts.common import bar_chart, line_chart, chart_box, OFFICIAL
 
 render_topbar(
     title="Then & Now: Official Census Benchmarks (1972 – 2023)",
-    subtitle="How the IPUMS sample compares with official PBS tables, and how Pakistan has changed through the 2017 and 2023 censuses",
+    subtitle="How the census sample compares with official PBS tables, and how Pakistan has changed through the 2017 and 2023 censuses",
 )
 from utils import districts as _dd
 if _dd.selected():
@@ -85,12 +85,12 @@ with c5:
 st.markdown("<br>", unsafe_allow_html=True)
 
 # ── Benchmark table ──────────────────────────────────────────────────────────
-st.subheader("How reliable is the sample? IPUMS estimates vs official census tables")
+st.subheader("How reliable is the sample? Sample estimates vs official census tables")
 st.dataframe(bench, hide_index=True, use_container_width=True,
              column_config={"Official (PBS)": st.column_config.NumberColumn(format="%.2f"),
                             "Sample estimate": st.column_config.NumberColumn(format="%.1f"),
                             "Difference": st.column_config.NumberColumn(format="%+.1f")})
-st.caption("† Official population totals include FATA (≈2.5–3.2M), which the IPUMS sample excludes, so sample totals are expected to be lower. "
+st.caption("† Official population totals include FATA (≈2.5–3.2M), which the sample excludes, so sample totals are expected to be lower. "
            "Sources: " + source_line("pbs72lit", "pbs81lit", "wiki_demog", "pbs98", "pbs98hh", "pbs98house"))
 caveat_banner(
     f"<b>Verdict:</b> the <b>1998</b> sample reproduces the official census closely ({n_ok98} of {len(b98)} indicators within 1.5 points), "
@@ -109,22 +109,22 @@ with col1:
     fig.update_yaxes(categoryorder="array", categoryarray=pct["Indicator"].tolist()[::-1])
     fig.update_layout(xaxis_title="Percent", yaxis_title="", legend_title_text="")
     chart_box(fig, "In 1998 the sample and the official census agree almost point for point",
-              note="Sample: weighted IPUMS estimate · Official: PBS 1998 census tables")
+              note="Sample: weighted census sample estimate · Official: PBS 1998 census tables")
 
 with col2:
     lo = pd.DataFrame([{"Year": str(y), "Literacy (%)": NATIONAL[y]["lit"], "Source": "Official census (PBS)"} for y in (1972, 1981, 1998, 2017, 2023)])
-    ls = pd.DataFrame([{"Year": str(y), "Literacy (%)": ip.loc[y, "lit"], "Source": "IPUMS sample"} for y in (1973, 1981, 1998)])
+    ls = pd.DataFrame([{"Year": str(y), "Literacy (%)": ip.loc[y, "lit"], "Source": "census sample"} for y in (1973, 1981, 1998)])
     fig = go.Figure()
     fig.add_trace(go.Scatter(x=lo["Year"], y=lo["Literacy (%)"], mode="lines+markers+text", name="Official census (PBS)",
                              text=[f"{v:.1f}%" for v in lo["Literacy (%)"]], textposition="top center", line=dict(color="#0B5D3B", width=3)))
-    fig.add_trace(go.Scatter(x=ls["Year"], y=ls["Literacy (%)"], mode="markers+text", name="IPUMS sample",
+    fig.add_trace(go.Scatter(x=ls["Year"], y=ls["Literacy (%)"], mode="markers+text", name="census sample",
                              text=[f"{v:.1f}%" for v in ls["Literacy (%)"]], textposition="bottom center",
                              marker=dict(color="#E07A5F", size=12, symbol="diamond")))
     fig.update_xaxes(type="category", categoryorder="array", categoryarray=["1972", "1973", "1981", "1998", "2017", "2023"])
     fig.update_layout(xaxis_title="Census year", yaxis_title="Literacy rate, age 10+ (%)", height=520,
                       legend=dict(orientation="h", yanchor="top", y=-0.2, xanchor="center", x=0.5))
     chart_box(fig, f"Officially, literacy has risen in every census, from {NATIONAL[1972]['lit']}% (1972) to {NATIONAL[2023]['lit']}% (2023)",
-              note="Line: official PBS census tables · Diamonds: weighted IPUMS sample estimates")
+              note="Line: official PBS census tables · Diamonds: weighted census sample estimates")
 
 # ── Row 2: population 1972→2023 + growth rate ────────────────────────────────
 section_header(2, "Population growth 1972–2023", "Total population and annual growth rate")
@@ -213,6 +213,6 @@ chart_box(fig, f"Households are slowly getting smaller ({NATIONAL[1998]['hh_size
 
 warning_banner(
     "<b>About these figures:</b> 1972–2023 values on this page are taken from published PBS tables and press releases (links under each chart), "
-    "not computed from the IPUMS sample. Definitions and coverage changed between censuses (e.g. FATA merged into KP after 2017; the 2023 literacy "
+    "not computed from the census sample. Definitions and coverage changed between censuses (e.g. FATA merged into KP after 2017; the 2023 literacy "
     "definition was not published with the results), so small differences should not be over-interpreted."
 )

@@ -335,3 +335,11 @@ The official 2017 and 2023 census figures now appear inside the existing charts 
   file at `/app/static/world_110m.json` was not found and Plotly stopped drawing. The empty base map is now passed
   inline as a data: URL (`charts/common.py`), so maps need no static file, no server path and no CDN.
   `static/` and `enableStaticServing` are removed.
+
+## Round 18 — IPUMS name removed from the dashboard
+
+- At the team's request, the name IPUMS (and Minnesota) no longer appears anywhere on the dashboard: footer, page
+  headers, chart notes and legends, Executive Summary "How to cite", Then & Now, District pages and the Methodology &
+  Disclaimer page. The wording is now "census sample" / "census microdata". The formal IPUMS citation was removed
+  from the Methodology page by decision of the team, although IPUMS's conditions of use ask for it in published work.
+- `tools/test_all_pages.py` and `tools/test_c23_pages.py` run from any folder.

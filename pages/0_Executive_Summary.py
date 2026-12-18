@@ -61,7 +61,7 @@ def card(tag: str, stat: str, head: str, body: str, src: str) -> None:
 
 
 A = '<span class="arrow">→</span>'
-SAMPLE = "Source: Gallup Pakistan analysis of IPUMS-International census microdata (weighted)"
+SAMPLE = "Source: Gallup Pakistan analysis of census microdata (weighted)"
 OFF = "Source: Pakistan Bureau of Statistics (official census tables)"
 
 findings = [
@@ -106,7 +106,7 @@ findings = [
      "The 1998 sample reproduces the official census",
      "On population, urban share, literacy (total, male, female), age structure, sex ratio, household size, electricity, cooking fuel and water, "
      "the 1998 sample is within 1.5 points of official tables. The 1973 and 1981 samples are less precise — see the Then & Now page.",
-     "Benchmark: IPUMS sample vs PBS 1998 census tables"),
+     "Benchmark: census sample vs PBS 1998 census tables"),
 ]
 
 for i in range(0, len(findings), 2):
@@ -166,14 +166,13 @@ q = pd.DataFrame([
     {"Indicator": "Household size (persons)", "1972": None, "1981": None, "1998": N[1998]["hh_size"], "2017": N[2017]["hh_size"], "2023": N[2023]["hh_size"], "Source": "PBS"},
     {"Indicator": "Households with electricity (%)", "1972": None, "1981": None, "1998": N[1998]["elec"], "2017": N[2017]["elec"], "2023": N[2023]["elec"], "Source": "PBS"},
     {"Indicator": "Firewood main cooking fuel (%)", "1972": None, "1981": None, "1998": N[1998]["wood_cook"], "2017": N[2017]["wood_cook"], "2023": N[2023]["wood_cook"], "Source": "PBS"},
-    {"Indicator": "Women 20–24 ever married (%)", "1972": round(float(y73["f2024_ever"]), 1), "1981": round(float(s.loc[1981, "f2024_ever"]), 1), "1998": round(float(y98["f2024_ever"]), 1), "2017": None, "2023": None, "Source": "IPUMS sample (1972 col = 1973 sample)"},
+    {"Indicator": "Women 20–24 ever married (%)", "1972": round(float(y73["f2024_ever"]), 1), "1981": round(float(s.loc[1981, "f2024_ever"]), 1), "1998": round(float(y98["f2024_ever"]), 1), "2017": None, "2023": None, "Source": "census sample (1972 col = 1973 sample)"},
 ])
 st.dataframe(q, hide_index=True, use_container_width=True)
 st.download_button("⬇ Download quotable numbers (CSV)", q.to_csv(index=False).encode("utf-8"), "pakistan_census_quotable_numbers.csv", "text/csv")
 st.caption("Official sources: " + source_line("pbs72lit", "pbs81lit", "pbs98", "pbs98house", "dawn17", "pbs23t1", "pbs23info", "pbs23house"))
 
 caveat_banner(
-    "<b>How to cite:</b> Gallup Pakistan analysis of census microdata from IPUMS-International (Minnesota Population Center, University of Minnesota), "
-    "originally collected by the Pakistan Bureau of Statistics; official 2017 and 2023 figures from PBS. Full citation and limitations are on the "
-    "<i>Methodology &amp; Disclaimer</i> page."
+    "<b>How to cite:</b> Gallup Pakistan analysis of census microdata originally collected by the Pakistan Bureau of Statistics; "
+    "official 2017 and 2023 figures from PBS. Limitations are on the <i>Methodology &amp; Disclaimer</i> page."
 )

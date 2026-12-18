@@ -103,7 +103,7 @@ except Exception as _e:  # with a single district some charts have too little da
 from ui.brand import logo_img
 st.markdown(
     f'<div class="app-footer">{logo_img()}<div><b>Gallup Pakistan — Pakistan Census Dashboard.</b> '
-    "Analysis of IPUMS-International census microdata (1973, 1981, 1998; originally collected by the Pakistan Bureau of Statistics) "
-    "with official PBS figures for 2017 and 2023. All sample figures are weighted. See <i>Methodology &amp; Disclaimer</i> for citation and limitations.</div></div>",
+    "Analysis of census microdata (1973, 1981, 1998; originally collected by the Pakistan Bureau of Statistics) "
+    "with official PBS figures for 2017 and 2023. All sample figures are weighted. See <i>Methodology &amp; Disclaimer</i> for limitations.</div></div>",
     unsafe_allow_html=True,
 )

@@ -33,7 +33,7 @@ SOURCE_2023 = ("PBS, 7th Population & Housing Census 2023 — detailed results (
                "https://www.pbs.gov.pk/census/")
 NOTE = ("Official PBS census tables (2017, 2023), aggregated from district tables · percentages = "
         "sum of district counts ÷ sum of district bases")
-LONG_NOTE = ("1973–1998: weighted IPUMS sample (PERWT) · 2017 & 2023: official PBS district tables, "
+LONG_NOTE = ("1973–1998: weighted census sample (PERWT) · 2017 & 2023: official PBS district tables, "
              "same territory (Islamabad in Punjab, ex-FATA districts excluded)")
 
 LABELS = {

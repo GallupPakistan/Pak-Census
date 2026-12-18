@@ -7,7 +7,7 @@ import plotly.graph_objects as go
 from ui.theme import COLORS, SEX_COLORS
 
 
-SOURCE = "Source: Gallup Pakistan analysis of IPUMS-International census microdata"
+SOURCE = "Source: Gallup Pakistan analysis of census microdata"
 W_PERSON = "Weighted estimate · person weight (PERWT)"
 W_HOUSEHOLD = "Weighted estimate · household weight (HHWT)"
 UNWEIGHTED = "Unweighted · raw sample records"
@@ -412,7 +412,7 @@ def division_map(
     for f in gj["features"]:
         fid = f["id"]
         if fid == "excluded":
-            fill, line, hover = "#E5E7EB", "#FFFFFF", "Not in IPUMS sample<br>(FATA, Gilgit-Baltistan, AJK)"
+            fill, line, hover = "#E5E7EB", "#FFFFFF", "Not in census sample<br>(FATA, Gilgit-Baltistan, AJK)"
         elif fid in vals.index:
             r = vals.loc[fid]
             fill = sample_colorscale(scale, [(float(r[value_col]) - vmin) / span])[0]

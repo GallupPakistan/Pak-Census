@@ -8,7 +8,7 @@ from components.cards import kpi_card, caveat_banner, year_filter_note, section_
 from utils.availability import get_availability_map, ALL_YEARS
 from utils.db import run_query
 from charts.common import bar_chart, chart_box, heatmap_chart, UNWEIGHTED, W_PERSON
-from utils.official import IPUMS_CITATION, SOURCES
+from utils.official import SOURCES
 from utils.labels import PROVINCE_LABELS, URBAN_LABELS
 from ui.theme import YEAR_COLORS
 
@@ -244,8 +244,7 @@ with col10:
 caveat_banner(
     "<b>How to read the dashboard:</b> every indicator is weighted by PERWT (persons) or HHWT (households), never raw row counts. "
     "1981 weights are highly uneven (3.8 to 2,219), so 1981 estimates are less precise. 1981 has no household grouping, "
-    "housing exists only for 1998 and work only for 1973. FATA, Gilgit-Baltistan and AJK are not in any sample; Islamabad is merged with Punjab. "
-    "Source: IPUMS International, Minnesota Population Center."
+    "housing exists only for 1998 and work only for 1973. FATA, Gilgit-Baltistan and AJK are not in any sample; Islamabad is merged with Punjab."
 )
 
 # ── Definitions ──────────────────────────────────────────────────────────────
@@ -261,7 +260,7 @@ st.markdown("""
 | Household size | Persons ÷ households (PERWT ÷ HHWT) | 1973 and 1998 (no households in 1981) |
 | Labour force participation | In labour force ÷ population | Age 15+, 1973 only |
 | Development score | Average of 8 indicators (0–100), see Province Scorecard | 1998 |
-| Province | IPUMS harmonized province; Islamabad is included in Punjab | 4 provinces |
+| Province | Harmonized province; Islamabad is included in Punjab | 4 provinces |
 | 2017 & 2023 (official) | Sum of district counts ÷ sum of district bases from PBS district tables | 4 provinces + Islamabad; FATA in KP |
 | Long-view charts (1973→2023) | Sample years weighted; 2017/2023 restricted to the sample's territory (Islamabad in Punjab, ex-FATA excluded) | Same territory in every year |
 """)
@@ -285,7 +284,7 @@ and lighting (solar listed separately only in 2023). The 2023 employment table i
 # ── Citation & disclaimer ────────────────────────────────────────────────────
 st.subheader("Citation & disclaimer")
 st.markdown(f"""
-**Data source (required citation).** {IPUMS_CITATION}
+**Data source.** Harmonized census microdata samples for 1973, 1981 and 1998 (weighted).
 
 **Original data producer.** Population Census Organization / Pakistan Bureau of Statistics, Government of Pakistan
 (1972 census round — Housing, Economic & Demographic Survey sample; 1981 and 1998 Population & Housing Censuses).
@@ -294,10 +293,10 @@ st.markdown(f"""
 Statistics tables and press releases (Pakistan Bureau of Statistics, 6th Population & Housing Census 2017 and 7th Population & Housing
 Census 2023, district tables); each chart lists its source.
 
-**Disclaimer (draft — edit as needed).** This dashboard presents Gallup Pakistan's analysis of harmonized census microdata samples
-distributed by IPUMS-International. Estimates are weighted sample estimates and may differ from official census totals. The 1998 sample
+**Disclaimer (draft — edit as needed).** This dashboard presents Gallup Pakistan's analysis of harmonized census microdata samples.
+Estimates are weighted sample estimates and may differ from official census totals. The 1998 sample
 matches published census tables closely; the 1973 and 1981 samples are less precise for some indicators (notably literacy and population totals),
 and should be read as indicative. FATA, Gilgit-Baltistan and Azad Jammu & Kashmir are not covered by the samples. The views and interpretations
-are those of Gallup Pakistan and do not represent IPUMS, the University of Minnesota or the Pakistan Bureau of Statistics. IPUMS-International
-microdata are licensed for research use and may not be redistributed; only aggregated results are shown here.
+are those of Gallup Pakistan and do not represent the Pakistan Bureau of Statistics. The microdata are used under a research licence
+and are not redistributed; only aggregated results are shown here.
 """)

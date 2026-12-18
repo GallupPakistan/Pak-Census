@@ -1,15 +1,16 @@
-import sys, re, glob
+import sys, re, glob, os
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, ROOT); os.chdir(ROOT)
 from streamlit.testing.v1 import AppTest
 import streamlit as st
 from utils import districts
 t=districts.table(); lab=dict(zip(t.district,t.label))
 cases=[(None,None,"All Years","All"),("Lahore",None,"All Years","All"),("Lahore","Model Town","All Years","All"),("Tharparkar",None,"1998","Rural"),
        ("Hazara (old district)",None,"All Years","All"),("Chiniot",None,"All Years","Urban"),(None,None,"2023","Urban"),("Kohlu",None,"All Years","All")]
-files=sorted(glob.glob("pages/*.py"))
+files=sorted(os.path.join(ROOT, f) for f in glob.glob("pages/*.py"))
 bad=0
 for f in files:
     for d,teh,yr,area in cases:
-        at=AppTest.from_file(f,default_timeout=300)
+        at=AppTest.from_file(f if os.path.isabs(f) else os.path.join(ROOT, f),default_timeout=300)
         dsel=None
         if d:
             at.session_state["filter_district"]=lab[d]; st.session_state["filter_district"]=lab[d]; dsel=districts.selected()
@@ -23,8 +24,8 @@ for f in files:
         at.run()
         for e in at.exception:
             bad+=1; loc=[l for l in e.stack_trace if "pak_census/" in l and "File" in l]
-            print("ERR",f[6:30],d,teh,yr,area,e.message[:90],"|",(loc[-1].strip() if loc else "")[-60:])
+            print("ERR",os.path.basename(f)[:24],d,teh,yr,area,e.message[:90],"|",(loc[-1].strip() if loc else "")[-60:])
         for m in at.markdown:
             if 'chart-title' in m.value and re.search(r"\bnan\b|None|inf\b", re.sub("<[^>]+>","",m.value)):
-                print("TITLE",f[6:30],d,teh,yr,area,re.sub("<[^>]+>","",m.value)[:120])
+                print("TITLE",os.path.basename(f)[:24],d,teh,yr,area,re.sub("<[^>]+>","",m.value)[:120])
 print("done, errors:",bad)

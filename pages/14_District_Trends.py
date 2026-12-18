@@ -20,9 +20,9 @@ st.session_state["_district_active"] = False
 render_topbar(
     title="District Trends, 1973–2023",
     subtitle="Every district in the 1973, 1981 and 1998 census samples, linked by name to the 2017 and 2023 census tables",
-    eyebrow="GALLUP PAKISTAN • DISTRICT LEVEL • IPUMS-INTERNATIONAL + PBS",
+    eyebrow="GALLUP PAKISTAN • DISTRICT LEVEL • CENSUS SAMPLE + PBS",
     chips=["1973: 46 districts", "1981: 65 districts", "1998: 106 districts", "2017 · 2023: PBS tables"],
-    foot="1973–1998: weighted IPUMS-International census samples (district = DISTPK). 2017–2023: official PBS district tables.",
+    foot="1973–1998: weighted census samples (district = DISTPK). 2017–2023: official PBS district tables.",
 )
 
 
@@ -57,7 +57,7 @@ LABELS = {
 PBS_SAME = ["lit10", "mar_married", "mar_never", "age_u15", "age_65p", "light_elec", "fuel_gas", "fuel_wood",
             "kitchen_sep", "bath_sep", "hu_owned", "rooms_1"]
 RATE_INDS = [k for k in LABELS if k not in ("pop", "households")]
-NOTE = "1973–1998: IPUMS-I census samples, weighted · 2017–2023: PBS district tables"
+NOTE = "1973–1998: census samples, weighted · 2017–2023: PBS district tables"
 
 st.markdown(
     '<div class="filter-note"><b>Filters on this page:</b> use the selectors below. The sidebar filters do not apply here.</div>',
@@ -95,7 +95,7 @@ def series(ind: str, sex: str = "All") -> pd.DataFrame:
     a = d_ip[(d_ip.indicator == ind) & (d_ip.sex == sex)].groupby("year")[["num", "den"]].sum(min_count=1)
     for y, r in a.iterrows():
         rows.append({"Year": str(y), "value": r.num if pd.isna(r.den) else 100 * r.num / r.den if r.den else None,
-                     "source": "IPUMS sample"})
+                     "source": "census sample"})
     if len(d_of) and (ind in PBS_SAME or ind == "pop"):
         b = d_of[(d_of.indicator == ind) & (d_of.sex == sex)].groupby("year")[["num", "den"]].sum(min_count=1)
         for y, r in b.iterrows():
@@ -218,7 +218,7 @@ if not snap.dropna(how="all").empty:
                     color_discrete_map={dist: "#0B5D3B", prov: "#5FA8D3", "Pakistan": "#B8C2CC"})
     fig.update_xaxes(title="% of households, 1998")
     fig.update_yaxes(title="")
-    chart_box(fig, f"{dist} vs {prov} vs Pakistan, 1998", note="IPUMS-I 1998 census sample, households weighted (HHWT)")
+    chart_box(fig, f"{dist} vs {prov} vs Pakistan, 1998", note="1998 census sample, households weighted (HHWT)")
 else:
     st.info("No 1998 housing data for this district (it did not exist under this name in 1998).")
 
@@ -246,7 +246,7 @@ if len(g):
     fig.update_xaxes(title=LABELS[ind])
     top = g.iloc[-1]
     extra = " (15 highest and 15 lowest shown)" if scope == "All Pakistan" and len(g) == 30 else ""
-    chart_box(fig, f"{top.district} ranks highest, {top.value:.1f}% ({yr}){extra}", note="IPUMS-I census sample, weighted")
+    chart_box(fig, f"{top.district} ranks highest, {top.value:.1f}% ({yr}){extra}", note="census sample, weighted")
 
 # ── 4. Data table ──────────────────────────────────────────────────────────
 section_header(4, "District data", "All indicators for the selected district, ready to download")
@@ -261,4 +261,4 @@ st.dataframe(tab, hide_index=True, width="stretch",
 st.download_button("Download this district (CSV)", t.drop(columns=["value"]).to_csv(index=False).encode("utf-8"),
                    file_name=f"district_{dist.replace(' ', '_')}_1973_1998.csv", mime="text/csv")
 st.caption("Population and households are weighted counts; all other rows are percentages. "
-           "Codes and names follow IPUMS-International DISTPK (harmonised by name, not by boundaries).")
+           "Codes and names follow the harmonized census district codes (DISTPK) (harmonised by name, not by boundaries).")

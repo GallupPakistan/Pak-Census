@@ -18,8 +18,8 @@ render_topbar(
     title="District Insights: Who Moved, Who Lagged",
     subtitle="Every district compared between 1998 and 2023, and how far apart the best and worst districts are",
     eyebrow="GALLUP PAKISTAN • DISTRICT ANALYSIS • 1998 SAMPLE vs 2023 CENSUS",
-    chips=["1998: IPUMS census sample", "2023: PBS district tables", "Districts paired by name", "Ex-FATA excluded"],
-    foot="1998 values are weighted estimates from the IPUMS-International census sample; 2023 values are official PBS "
+    chips=["1998: census sample", "2023: PBS district tables", "Districts paired by name", "Ex-FATA excluded"],
+    foot="1998 values are weighted estimates from the census sample; 2023 values are official PBS "
          "district tables. Districts are paired by name, so a district whose boundary changed is not like-for-like.",
 )
 
